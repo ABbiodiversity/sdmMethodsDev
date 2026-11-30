@@ -1,6 +1,6 @@
 # exp_000_parity_v2
 
-Generated 2026-11-20 03:44:04
+Generated 2026-11-20 11:05:58
 
 **Trial run.** 14 focal species, 100 of 100 draws. Its parity numbers show the pipeline ran; they are not a parity read.
 
