@@ -72,6 +72,11 @@ vignettes/*.pdf
 !3_output/**/tables/prediction_summary.csv
 !3_output/**/tables/prediction_parity.csv
 !3_output/**/tables/prediction_parity_summary.csv
+# Map comparisons with the baseline (harness/map_compare.R); the
+# zonal table is small (about 45 KB for 12 species)
+!3_output/**/tables/map_comparison.csv
+!3_output/**/tables/map_comparison_zonal.csv
+!3_output/**/tables/map_comparison_summary.csv
 
 AGENTS.md
 CLAUDE.md

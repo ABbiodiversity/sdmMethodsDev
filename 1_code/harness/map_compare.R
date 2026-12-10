@@ -6,11 +6,21 @@
 #   - two numeric maps over the same cells: `x`, the baseline
 #     (reference), and `y`, the experiment
 #   - optionally a stratum per cell, zone columns and cell weights
+#   - for compare_map_predictions(): both experiments' saved maps,
+#     2_pipeline/<id>/predictions/<run>/<species>__<scenario>.rds,
+#     their tables/prediction_summary.csv, and the prediction grid
 # outputs:
 #   - map_difference(): the overall difference metrics, one row
 #     per scale
 #   - map_difference_zonal(): the difference by zone, one row per
 #     zone variable and zone
+#   - compare_map_predictions(), in the candidate's tables/:
+#     - map_comparison.csv: one row per species, scenario,
+#       stratification and scale, with each side's draws and caps
+#     - map_comparison_zonal.csv: one row per species, scenario,
+#       zone variable and zone
+#     - map_comparison_summary.csv: median and range across
+#       species, per taxon, stratification, scale and metric
 # notes:
 #   - Metrics follow Pontius (2022), Metrics That Make a
 #     Difference, ch. 8-9 (doi:10.1007/978-3-030-70765-1). With
@@ -29,8 +39,13 @@
 #   - The name compare_maps() is taken by exp_000's
 #     04_compare_predictions.R, which runs where harness functions
 #     are visible; do not reuse it here.
-#   - Planned (not yet here): the RDS reader, alignment checks and
-#     the experiment-vs-baseline driver.
+#   - Two maps are compared only when they were made alike: same
+#     grid version, scenario, statistic, extent, caps_from,
+#     regions rule, draw rule and cells (check_map_alignment()).
+#     A different number of fitted draws is a warning. A species
+#     that cannot be compared is a row with its `status`.
+#   - Reads the predict step's files; changes nothing in
+#     predict_spatial.R.
 # ---
 
 # 1. Setup ----
@@ -352,6 +367,642 @@ map_difference_zonal <- function(x, y, zones, weights = NULL) {
       weighted = !is.null(weights)
     )]
   }))
+}
+
+# 5. Reading and aligning saved maps ----
+
+## 5.1 read_map_prediction() ----
+
+#' Read One Saved Species Map from an Experiment
+#'
+#' Reads the RDS the predict step writes
+#' (write_species_prediction() in predict_spatial.R): the per-cell
+#' maps with the grid, caps and prediction settings they were made
+#' with.
+#'
+#' @param pipeline_dir Character. The experiment's pipeline folder,
+#'   e.g. 2_pipeline/exp_000_parity_v2.
+#' @param run Character. The prediction job's label (the run, or
+#'   the taxon for pooled seasons), as spatial_jobs() names it.
+#' @param species Character. The species, as mapped.
+#' @param scenario Character. "current" or "reference".
+#' @param stat Character. The map statistic: "median_draw",
+#'   "mean", "sd" or "draw<b>".
+#' @return A list: `values` (the `stat` map), `LinkID`, `cell`,
+#'   `stat`, `species`, `run`, `scenario`, `grid`,
+#'   `grid_version`, `chosen_draw`, `caps`, `settings`, `stats`
+#'   (every map the file holds) and `path`.
+#'
+#' @example # Example usage of the function
+#' # read_map_prediction("2_pipeline/exp_000_parity_v2", "bird",
+#' #                     "AMRO")
+read_map_prediction <- function(pipeline_dir, run, species,
+                                scenario = "current",
+                                stat = "median_draw") {
+  path <- file.path(
+    pipeline_dir, "predictions", run,
+    paste0(safe_name(species), "__", scenario, ".rds")
+  )
+
+  if (!file.exists(path)) {
+    stop("No saved map: ", path, call. = FALSE)
+  }
+
+  saved <- readRDS(path)
+
+  if (!stat %in% names(saved$maps)) {
+    stop(
+      "The map has no `", stat, "` (it has ",
+      paste(names(saved$maps), collapse = ", "), "): ", path,
+      call. = FALSE
+    )
+  }
+
+  values <- saved$maps[[stat]]
+
+  if (!is.numeric(values) || length(values) != length(saved$LinkID)) {
+    stop("The `", stat, "` map does not match its LinkIDs: ", path,
+         call. = FALSE)
+  }
+
+  list(
+    values = values,
+    LinkID = saved$LinkID,
+    cell = saved$cell,
+    stat = stat,
+    species = saved$species,
+    run = saved$run,
+    scenario = saved$scenario,
+    grid = saved$grid,
+    grid_version = grid_version(saved$grid),
+    chosen_draw = saved$chosen_draw,
+    caps = saved$caps,
+    settings = saved$settings,
+    stats = names(saved$maps),
+    path = path
+  )
+}
+
+## 5.2 grid_version() ----
+
+#' The Grid Version a Map Was Made on, Without Its Folder
+#'
+#' The saved grid label names the folder it was read from, which
+#' changes with the drive mapping; the version does not.
+#'
+#' @param label Character. A published_label(), e.g.
+#'   "published kgrid22_bf7hfi2021_1km_v1 (//share/...)".
+#' @return Character, e.g. "kgrid22_bf7hfi2021_1km_v1", or
+#'   "local <folder name>" for an unpublished grid.
+#'
+#' @example # Example usage of the function
+#' # grid_version("published kgrid_v1 (//server/kgrid_v1)")
+grid_version <- function(label) {
+  if (is.null(label) || length(label) != 1L || is.na(label)) {
+    return(NA_character_)
+  }
+
+  if (grepl("^published ", label)) {
+    return(sub("^published (\\S+).*$", "\\1", label))
+  }
+
+  paste("local", basename(sub("^local \\((.*)\\)$", "\\1", label)))
+}
+
+## 5.3 check_map_alignment() ----
+
+#' Check Two Saved Maps Can Be Compared
+#'
+#' Every problem is listed at once, as experiment_config() does.
+#' A problem makes the comparison invalid: the maps differ in
+#' something other than the method being tested. A warning is
+#' worth reading but does not stop the comparison.
+#'
+#' @param candidate,baseline From read_map_prediction().
+#' @param n_draws Numeric or NULL. The fitted draw counts, named
+#'   `candidate` and `baseline` (from prediction_summary.csv); NA
+#'   where unknown.
+#' @return A list of character vectors: `problems` and
+#'   `warnings`, empty when fine.
+#'
+#' @example # Example usage of the function
+#' # check_map_alignment(candidate, baseline,
+#' #                     c(candidate = 100, baseline = 100))
+check_map_alignment <- function(candidate, baseline,
+                                n_draws = NULL) {
+  problems <- character(0)
+  warnings <- character(0)
+  differs <- function(what, a, b) {
+    if (!identical(a, b)) {
+      problems <<- c(problems, paste0(
+        what, " differs: ", deparse_short(b), " (baseline) vs ",
+        deparse_short(a), " (candidate)"
+      ))
+    }
+  }
+
+  differs("grid version", candidate$grid_version,
+          baseline$grid_version)
+  differs("scenario", candidate$scenario, baseline$scenario)
+  differs("statistic", candidate$stat, baseline$stat)
+  differs("extent", candidate$settings$extent,
+          baseline$settings$extent)
+  differs("caps_from", candidate$settings$caps_from,
+          baseline$settings$caps_from)
+  # Different regions map different cells from a model, which
+  # would read as allocation difference
+  differs("regions", candidate$settings$regions,
+          baseline$settings$regions)
+  differs("draw rule", candidate$settings$draws,
+          baseline$settings$draws)
+
+  if (!identical(candidate$LinkID, baseline$LinkID)) {
+    same_cells <- length(candidate$LinkID) ==
+      length(baseline$LinkID) &&
+      setequal(candidate$LinkID, baseline$LinkID) &&
+      !anyDuplicated(candidate$LinkID)
+
+    if (!same_cells) {
+      problems <- c(problems, paste0(
+        "cells differ: ", length(baseline$LinkID), " (baseline) vs ",
+        length(candidate$LinkID), " (candidate), ",
+        length(intersect(candidate$LinkID, baseline$LinkID)),
+        " shared"
+      ))
+    }
+  }
+
+  # A median draw chosen from 5 draws is not comparable with one
+  # chosen from 100, so this is said out loud, as compare.R does
+  if (!is.null(n_draws) && all(!is.na(n_draws)) &&
+        n_draws[["candidate"]] != n_draws[["baseline"]]) {
+    warnings <- c(warnings, paste0(
+      "different numbers of fitted draws: ", n_draws[["baseline"]],
+      " (baseline) vs ", n_draws[["candidate"]], " (candidate)"
+    ))
+  }
+
+  list(problems = problems, warnings = warnings)
+}
+
+## 5.4 deparse_short() ----
+
+#' A Setting as Short Text, for Messages
+#'
+#' @param x Any R value.
+#' @return Character, one value.
+#'
+#' @example # Example usage of the function
+#' # deparse_short(list(LufName = "Lower Peace"))
+deparse_short <- function(x) {
+  if (is.null(x)) {
+    return("NULL")
+  }
+
+  text <- paste(deparse(x, width.cutoff = 60L), collapse = " ")
+  if (nchar(text) > 80) paste0(substr(text, 1, 77), "...") else text
+}
+
+## 5.5 wn_band() ----
+
+#' Each Cell's North / South / Blend Band
+#'
+#' The rule sample_cells_for_draws() uses: north where wN is 1,
+#' south where it is 0, blend between. Written on wN alone, as
+#' wN + wS differs from 1 by rounding (prediction_grid_qa.md).
+#'
+#' @param wN Numeric. The cells' north weights.
+#' @return Character, "north", "south" or "blend".
+#'
+#' @example # Example usage of the function
+#' # wn_band(c(0, 0.4, 1)) # "south" "blend" "north"
+wn_band <- function(wN) {
+  ifelse(wN <= 0, "south", ifelse(wN >= 1, "north", "blend"))
+}
+
+## 5.6 prediction_draw_counts() ----
+
+#' Fitted Draw Counts from an Experiment's Prediction Summary
+#'
+#' The saved maps do not record how many draws the chosen draw
+#' was picked from; tables/prediction_summary.csv does.
+#'
+#' @param out_dir Character. The experiment's output folder.
+#' @return A data.table of `run`, `species`, `scenario` and
+#'   `n_draws`, or NULL when the table is missing.
+#'
+#' @example # Example usage of the function
+#' # prediction_draw_counts("3_output/exp_000_parity_v2")
+prediction_draw_counts <- function(out_dir) {
+  path <- file.path(out_dir, "tables", "prediction_summary.csv")
+
+  if (!file.exists(path)) {
+    return(NULL)
+  }
+
+  rows <- fread(path)
+
+  if (!all(c("run", "species", "scenario", "n_draws") %in%
+             names(rows))) {
+    return(NULL)
+  }
+
+  unique(rows[!is.na(n_draws),
+              c("run", "species", "scenario", "n_draws")],
+         by = c("run", "species", "scenario"))
+}
+
+# 6. Comparing an experiment's maps with a baseline's ----
+
+## 6.1 compare_one_map() ----
+
+#' Compare One Species and Scenario Between Two Experiments
+#'
+#' A missing or misaligned map is reported as a row with its
+#' status, not an error, so the other species still run.
+#'
+#' @param job A list of `run`, `taxon` and `species`.
+#' @param scenario Character.
+#' @param candidate_dir,baseline_dir Character. The two
+#'   experiments' pipeline folders.
+#' @param cells A data.frame of grid cells: `LinkID`, `wN`,
+#'   `AreaKm2` and the stratum and zone columns.
+#' @param stat Character. The map statistic.
+#' @param strata Character. Stratifications for the across /
+#'   within split: "wn_band" or grid columns.
+#' @param zones Character. Grid columns for zonal summaries.
+#' @param weights NULL, or "area" to weight by AreaKm2.
+#' @param draws A list of prediction_draw_counts() tables, named
+#'   `candidate` and `baseline` (either may be NULL).
+#' @return A list of data.tables: `rows` (one per stratification
+#'   and scale) and `zonal` (NULL unless compared).
+#'
+#' @example # Example usage of the function
+#' # compare_one_map(list(run = "bird", taxon = "bird",
+#' #                      species = "AMRO"), "current",
+#' #                 cand_dir, base_dir, grid$cells, "median_draw",
+#' #                 "wn_band", "NrName", NULL, draws)
+compare_one_map <- function(job, scenario, candidate_dir,
+                            baseline_dir, cells, stat, strata,
+                            zones, weights, draws) {
+  label <- data.table(
+    taxon = job$taxon, run = job$run, species = job$species,
+    scenario = scenario, stat = stat
+  )
+  failed <- function(status, note) {
+    list(rows = cbind(label, status = status, note = note),
+         zonal = NULL)
+  }
+  read_side <- function(dir) {
+    tryCatch(
+      read_map_prediction(dir, job$run, job$species, scenario,
+                          stat),
+      error = function(e) e
+    )
+  }
+
+  # Step 1: Both maps, checked
+  candidate <- read_side(candidate_dir)
+
+  if (inherits(candidate, "error")) {
+    return(failed("no candidate map", conditionMessage(candidate)))
+  }
+
+  baseline <- read_side(baseline_dir)
+
+  if (inherits(baseline, "error")) {
+    return(failed("no baseline map", conditionMessage(baseline)))
+  }
+
+  count <- function(table) {
+    if (is.null(table)) {
+      return(NA_real_)
+    }
+    hit <- which(table$run == job$run &
+                   table$species == job$species &
+                   table$scenario == scenario)
+    if (length(hit) == 0) {
+      return(NA_real_)
+    }
+    as.numeric(table$n_draws[hit[1]])
+  }
+  n_draws <- c(candidate = count(draws$candidate),
+               baseline = count(draws$baseline))
+  check <- check_map_alignment(candidate, baseline, n_draws)
+
+  if (length(check$problems) > 0) {
+    return(failed("misaligned",
+                  paste(check$problems, collapse = "; ")))
+  }
+
+  # Step 2: Line the cells up on LinkID: x the baseline, y the
+  # candidate, both in the candidate's cell order
+  at <- match(candidate$LinkID, cells$LinkID)
+
+  if (anyNA(at)) {
+    return(failed("misaligned", paste0(
+      sum(is.na(at)), " cells are not on the prediction grid"
+    )))
+  }
+
+  y <- candidate$values
+  x <- baseline$values[match(candidate$LinkID, baseline$LinkID)]
+  cells <- cells[at, , drop = FALSE]
+  w <- if (identical(weights, "area")) cells$AreaKm2 else NULL
+
+  # Step 3: The metrics, province-wide and by each stratification.
+  # Warnings (a constant map) are kept in `note`, not repeated.
+  notes <- check$warnings
+  quietly <- function(expr) {
+    withCallingHandlers(expr, warning = function(cond) {
+      notes <<- c(notes, conditionMessage(cond))
+      invokeRestart("muffleWarning")
+    })
+  }
+
+  province <- quietly(map_difference(x, y, weights = w))
+  province[, stratification := "none"]
+
+  # r and the slope do not depend on strata, so the log row is
+  # kept once, with the province
+  stratified <- lapply(strata, function(s) {
+    stratum <- if (s == "wn_band") wn_band(cells$wN) else cells[[s]]
+    out <- quietly(map_difference(x, y, stratum = stratum,
+                                  weights = w))
+    out <- out[out$scale == "response", ]
+    out[, stratification := s]
+    out
+  })
+
+  rows <- rbindlist(c(list(province), stratified))
+  setcolorder(rows, c("stratification", "scale"))
+
+  # Step 4: What each side was made with. The RDS keeps the final
+  # cap's quantile, not its value; each map's maximum shows the
+  # value applied.
+  first <- function(v) {
+    if (length(v) == 0) NA_real_ else as.numeric(unname(v)[1])
+  }
+  meta <- data.table(
+    n_draws_x = n_draws[["baseline"]],
+    n_draws_y = n_draws[["candidate"]],
+    chosen_draw_x = first(baseline$chosen_draw),
+    chosen_draw_y = first(candidate$chosen_draw),
+    final_cap_quantile_x = first(baseline$caps[["final"]]),
+    final_cap_quantile_y = first(candidate$caps[["final"]]),
+    max_x = max(x, na.rm = TRUE),
+    max_y = max(y, na.rm = TRUE),
+    grid = candidate$grid_version
+  )
+
+  note <- if (length(notes) > 0) {
+    paste(unique(notes), collapse = "; ")
+  } else {
+    NA_character_
+  }
+  rows <- cbind(label, rows, meta, status = "ok", note = note)
+
+  # Step 5: Where the difference lies
+  zonal <- if (length(zones) > 0) {
+    cbind(label, map_difference_zonal(
+      x, y, as.data.frame(cells)[, zones, drop = FALSE],
+      weights = w
+    ))
+  }
+
+  list(rows = rows, zonal = zonal)
+}
+
+## 6.2 compare_map_set() ----
+
+#' Compare Every Job and Scenario Between Two Experiments
+#'
+#' The core of compare_map_predictions(), apart from the config,
+#' the grid and the writing, so it can be tested on a small grid.
+#'
+#' @param jobs A list of jobs, each a list of `run`, `taxon` and
+#'   `species`.
+#' @param baseline Character. The baseline's id, for the tables.
+#' @param scenarios Character.
+#' @param candidate_dir,baseline_dir,cells,stat,strata,zones,
+#'   weights,draws As compare_one_map().
+#' @return A list of data.tables: `comparison`, `zonal` and
+#'   `summary`.
+#'
+#' @example # Example usage of the function
+#' # compare_map_set(jobs, "exp_000_parity_v2", "current",
+#' #                 cand_dir, base_dir, grid$cells, "median_draw",
+#' #                 c("wn_band", "NrName"), "NrName", NULL, draws)
+compare_map_set <- function(jobs, baseline, scenarios, candidate_dir,
+                            baseline_dir, cells, stat, strata,
+                            zones, weights, draws) {
+  results <- list()
+
+  for (scenario in scenarios) {
+    for (job in jobs) {
+      results[[length(results) + 1]] <- compare_one_map(
+        job, scenario, candidate_dir, baseline_dir, cells, stat,
+        strata, zones, weights, draws
+      )
+    }
+  }
+
+  comparison <- rbindlist(lapply(results, `[[`, "rows"), fill = TRUE)
+  comparison[, baseline := baseline]
+  comparison[, weighted := identical(weights, "area")]
+  setcolorder(comparison, c("baseline", "taxon", "run", "species",
+                            "scenario", "stat"))
+
+  zonal <- rbindlist(lapply(results, `[[`, "zonal"), fill = TRUE)
+
+  if (nrow(zonal) > 0) {
+    zonal[, baseline := baseline]
+    setcolorder(zonal, "baseline")
+  }
+
+  list(
+    comparison = comparison,
+    zonal = zonal,
+    summary = summarise_map_comparisons(comparison)
+  )
+}
+
+## 6.3 summarise_map_comparisons() ----
+
+#' Median and Range of Each Metric Across Species
+#'
+#' @param comparison The `comparison` table of compare_map_set().
+#' @return A data.table, one row per taxon, scenario, statistic,
+#'   stratification, scale and metric: `n_species`, `median`,
+#'   `min` and `max`. Empty when nothing compared.
+#'
+#' @example # Example usage of the function
+#' # summarise_map_comparisons(out$comparison)
+summarise_map_comparisons <- function(comparison) {
+  metrics <- c(
+    "md", "mad", "quantity", "allocation", "allocation_across",
+    "allocation_within", "allocation_share", "correlation", "slope"
+  )
+  ok <- comparison[comparison$status == "ok"]
+
+  if (nrow(ok) == 0) {
+    return(data.table())
+  }
+
+  keys <- c("baseline", "taxon", "scenario", "stat",
+            "stratification", "scale")
+  long <- melt(ok, id.vars = c(keys, "species"),
+               measure.vars = metrics, variable.name = "metric",
+               variable.factor = FALSE)
+  long <- long[!is.na(value)]
+
+  long[, list(
+    n_species = uniqueN(species),
+    median = stats::median(value),
+    min = min(value),
+    max = max(value)
+  ), by = c(keys, "metric")]
+}
+
+# 7. compare_map_predictions() ----
+
+#' Compare an Experiment's Maps with Its Baseline's
+#'
+#' For each species the candidate mapped, reads the same run,
+#' species and scenario from the baseline, checks the two maps
+#' were made alike (check_map_alignment()), and reports
+#' map_difference() province-wide and by stratum, and
+#' map_difference_zonal(). The baseline is x, the candidate y, so
+#' a positive `md` means the candidate predicts more.
+#'
+#' @param candidate_config An experiment_config() whose maps
+#'   exist (run with prediction enabled).
+#' @param baseline Character. The baseline's id; by default the
+#'   config's baseline (exp_000).
+#' @param stat Character. "median_draw" (default), or "mean" when
+#'   both ran `draws = "all"`.
+#' @param scenarios Character. Scenarios to compare.
+#' @param strata Character. Stratifications for the across /
+#'   within split: "wn_band" (north, south, blend) and grid
+#'   columns such as "NrName". Each is a separate set of rows.
+#' @param zones Character. Grid columns for zonal summaries.
+#' @param weights NULL (default; equal-area cells, as Pontius) or
+#'   "area" to weight by AreaKm2.
+#' @param baseline_pipeline_dir,baseline_out_dir Character or
+#'   NULL. The baseline's folders; NULL for
+#'   2_pipeline/<baseline> and 3_output/<baseline>.
+#' @param write Logical. Write map_comparison.csv,
+#'   map_comparison_zonal.csv and map_comparison_summary.csv to
+#'   the candidate's tables/.
+#' @return A list of data.tables (`comparison`, `zonal`,
+#'   `summary`), invisibly.
+#'
+#' @example # Example usage of the function
+#' # out <- compare_map_predictions(config)
+compare_map_predictions <- function(
+  candidate_config,
+  baseline = candidate_config$baseline,
+  stat = "median_draw",
+  scenarios = "current",
+  strata = c("wn_band", "NrName"),
+  zones = c("NrName", "NsrName", "LufName"),
+  weights = NULL,
+  baseline_pipeline_dir = NULL,
+  baseline_out_dir = NULL,
+  write = TRUE
+) {
+  # Step 1: Check the settings
+  if (is.null(baseline) && (is.null(baseline_pipeline_dir) ||
+                              is.null(baseline_out_dir))) {
+    stop("No baseline: give `baseline` or both baseline folders.",
+         call. = FALSE)
+  }
+
+  if (!is.null(weights) && !identical(weights, "area")) {
+    stop("`weights` must be NULL or \"area\".", call. = FALSE)
+  }
+
+  root <- candidate_config$project_root
+  baseline <- baseline %||% basename(baseline_pipeline_dir)
+  baseline_pipeline_dir <- baseline_pipeline_dir %||%
+    file.path(root, "2_pipeline", baseline)
+  baseline_out_dir <- baseline_out_dir %||%
+    file.path(root, "3_output", baseline)
+
+  # Step 2: The grid columns the strata and zones need
+  grid <- load_spatial_grid(candidate_config$prediction$grid_dir)
+  needed <- unique(c("LinkID", "wN", "AreaKm2",
+                     setdiff(strata, "wn_band"), zones))
+  absent <- setdiff(needed, names(grid$cells))
+
+  if (length(absent) > 0) {
+    stop("Not grid columns: ", paste(absent, collapse = ", "),
+         call. = FALSE)
+  }
+
+  cells <- grid$cells[, needed, drop = FALSE]
+
+  # Step 3: Every species the candidate mapped
+  jobs <- lapply(spatial_jobs(candidate_config), function(job) {
+    list(run = job$label, taxon = job$taxon, species = job$species)
+  })
+
+  if (length(jobs) == 0) {
+    stop("The candidate has no species to compare.", call. = FALSE)
+  }
+
+  draws <- list(
+    candidate = prediction_draw_counts(candidate_config$out_dir),
+    baseline = prediction_draw_counts(baseline_out_dir)
+  )
+
+  cat("Comparing ", length(jobs), " species' maps with ", baseline,
+      " (", stat, "; ", paste(scenarios, collapse = ", "), ")\n",
+      sep = "")
+
+  out <- compare_map_set(
+    jobs, baseline, scenarios, candidate_config$pipeline_dir,
+    baseline_pipeline_dir, cells, stat, strata, zones, weights,
+    draws
+  )
+
+  # Step 4: Say what did not compare, and any draw mismatch, once
+  species_rows <- unique(out$comparison[, c("taxon", "species",
+                                            "scenario", "status",
+                                            "note")])
+  missed <- species_rows[status != "ok"]
+
+  if (nrow(missed) > 0) {
+    message(
+      "Not compared (", nrow(missed), "):\n  ",
+      paste0(missed$species, " ", missed$scenario, ": ",
+             missed$status, ". ", missed$note, collapse = "\n  ")
+    )
+  }
+
+  if (any(grepl("different numbers of fitted draws",
+                species_rows$note))) {
+    warning(
+      "The two experiments' maps come from different numbers of ",
+      "fitted draws; see `note`. Compare like with like before ",
+      "reading the result.",
+      call. = FALSE
+    )
+  }
+
+  # Step 5: Write
+  if (write) {
+    tables <- file.path(candidate_config$out_dir, "tables")
+    dir.create(tables, recursive = TRUE, showWarnings = FALSE)
+    fwrite(out$comparison, file.path(tables, "map_comparison.csv"),
+           na = "")
+    fwrite(out$zonal, file.path(tables, "map_comparison_zonal.csv"),
+           na = "")
+    fwrite(out$summary,
+           file.path(tables, "map_comparison_summary.csv"), na = "")
+  }
+
+  invisible(out)
 }
 
 # End of script ----

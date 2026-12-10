@@ -8,10 +8,13 @@
 #   - species.csv in this folder: exp_000's species
 # outputs:
 #   in 2_pipeline/exp_001_xgboost/:
-#     - <run>/<region>/ result stores, and run_log.csv
+#     - <run>/<region>/ result stores (with _models/), and
+#       run_log.csv
+#     - predictions/<run>/<species>__current.rds, the maps
 #   in 3_output/exp_001_xgboost/:
-#     - tables/ (summaries, and comparison_metrics.csv against
-#       exp_000), run_record.md
+#     - tables/ (summaries, prediction_summary.csv, and
+#       comparison_metrics.csv against exp_000), maps/,
+#       run_record.md
 # notes:
 #   - Does xgboost fit the habitat stage better than v2's GLMs?
 #     See README.md. Only each spec's `habitat_stage` changes
@@ -57,7 +60,11 @@ config <- experiment_config(
   n_bootstraps = 100,
   seed = 20260909,
   specs = specs,
-  workers = 12
+  workers = 12,
+  # Map every species with the harness defaults, as exp_000 does,
+  # so its maps can be compared with exp_000's. Prediction on at
+  # fit time also saves the xgboost objects the maps need.
+  prediction = prediction_config(enabled = TRUE)
 )
 
 # 2. Run ----
