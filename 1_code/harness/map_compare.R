@@ -166,23 +166,36 @@ weighted_moments <- function(x, y, w) {
 
 #' The Offset That Puts Two Maps on a Log Scale
 #'
-#' Half the smallest positive value across both maps, so x and y
-#' share one transform. NA when there is no positive value or any
-#' value is negative (the log scale is for non-negative maps).
+#' A share (1%) of the baseline's mean, used for both maps so x
+#' and y share one transform. Not the smallest positive value:
+#' prediction maps hold cells at a numerical floor (2.2e-16 from
+#' the logit inverse) or exactly 0, and an offset that small sends
+#' those cells to log values near -36, far from every other cell,
+#' where they alone set r and the slope (found in the first
+#' exp_001 vs exp_000 run, 2026-12-10). At 1% of the mean they sit
+#' near the low end of the data. It is also the difference map's
+#' grey-out threshold. NA when any value is negative (the log
+#' scale is for non-negative maps) or the baseline's mean is 0.
 #'
-#' @param x,y Numeric, complete.
+#' @param x,y Numeric, complete. `x` is the baseline.
+#' @param w Numeric. Cell weights, as map_difference() uses them.
+#' @param share Numeric. The share of the baseline's mean.
 #' @return Numeric, one value.
 #'
 #' @example # Example usage of the function
-#' # log_eps(c(0, 0.2, 1), c(0.1, 0, 3)) # 0.05
-log_eps <- function(x, y) {
-  values <- c(x, y)
-
-  if (any(values < 0) || !any(values > 0)) {
+#' # log_eps(c(0, 0.2, 1, 4), c(0.1, 0, 3, 8), rep(1, 4)) # 0.013
+log_eps <- function(x, y, w = rep(1, length(x)), share = 0.01) {
+  if (any(c(x, y) < 0)) {
     return(NA_real_)
   }
 
-  min(values[values > 0]) / 2
+  centre <- sum(w * x) / sum(w)
+
+  if (centre <= 0) {
+    return(NA_real_)
+  }
+
+  share * centre
 }
 
 # 3. map_difference() ----
@@ -204,7 +217,7 @@ log_eps <- function(x, y) {
 #' @param weights Numeric or NULL. Cell weights (e.g. AreaKm2);
 #'   NULL weights every cell equally, as Pontius does.
 #' @param eps Numeric or NULL. The log-scale offset; NULL takes
-#'   half the smallest positive value across both maps.
+#'   1% of the baseline's (weighted) mean (log_eps()).
 #' @return A data.table of two rows (`scale` "response", "log"):
 #'   `n`, `na_mismatch`, `n_strata`, `weighted`, `mean_x`,
 #'   `mean_y`, `md`, `mad`, `quantity`, `allocation`,
@@ -260,7 +273,7 @@ map_difference <- function(x, y, stratum = NULL, weights = NULL,
     )
   }
 
-  eps <- eps %||% log_eps(x, y)
+  eps <- eps %||% log_eps(x, y, w)
   logged <- if (is.na(eps)) {
     list(mean_x = NA_real_, mean_y = NA_real_,
          correlation = NA_real_, slope = NA_real_)

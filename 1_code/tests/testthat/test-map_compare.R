@@ -204,11 +204,31 @@ test_that("the log row shares one offset across both maps", {
   out <- map_difference(x, y)
   log_row <- out[out$scale == "log", ]
 
+  # 1% of the baseline's mean (1.3), for both maps
   expect_equal(out$scale, c("response", "log"))
-  expect_equal(unique(out$eps), 0.05)
+  expect_equal(unique(out$eps), 0.013, tolerance = tol)
   expect_equal(log_row$correlation,
-               stats::cor(log(x + 0.05), log(y + 0.05)),
+               stats::cor(log(x + 0.013), log(y + 0.013)),
                tolerance = tol)
+
+  # The weighted mean, when weighted
+  weighted <- map_difference(x, y, weights = c(3, 1, 1, 1))
+  expect_equal(unique(weighted$eps), 0.01 * 5.2 / 6,
+               tolerance = tol)
+
+  # Cells at a numerical floor (2.2e-16 on one side, 0 on the
+  # other, as in the exp_001 vs exp_000 maps) must not set the
+  # log-scale r. Without them r is 0.757; an offset of half the
+  # smallest positive value made it 0.987.
+  set.seed(11)
+  cells_x <- stats::rgamma(500, 1.5, 6)
+  cells_y <- cells_x * exp(stats::rnorm(500, 0, 0.8))
+  floored <- map_difference(c(rep(2.2e-16, 10), cells_x),
+                            c(rep(0, 10), cells_y))
+  without <- stats::cor(log(cells_x), log(cells_y))
+  expect_lt(
+    abs(floored$correlation[floored$scale == "log"] - without), 0.1
+  )
   expect_true(all(is.na(unlist(
     log_row[, c("md", "mad", "quantity"), with = FALSE]
   ))))
@@ -220,6 +240,11 @@ test_that("the log row shares one offset across both maps", {
   negative <- map_difference(c(-1, 2, 3), c(1, 2, 4))
   expect_true(all(is.na(negative$eps)))
   expect_true(is.na(negative$correlation[negative$scale == "log"]))
+
+  # An all-zero baseline has no offset either
+  expect_true(all(is.na(suppressWarnings(
+    map_difference(c(0, 0, 0), c(1, 2, 3))
+  )$eps)))
 })
 
 test_that("zonal contributions add up to the provincial values", {

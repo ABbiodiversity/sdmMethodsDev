@@ -11,79 +11,14 @@
 #     built as write_species_prediction() writes them.
 #   - compare_map_predictions() itself needs a config and the
 #     real grid; it is checked by comparing exp_000 with itself.
+#   - Fixtures (fake_cells(), write_fake_map() and the rest)
+#     are in helper-map_compare.R.
 #   - Run through 1_code/tests/run_tests.R.
 # ---
 
 tol <- 1e-10
 
-# 1. Fixtures ----
-
-fake_cells <- function() {
-  n <- 400
-  data.frame(
-    LinkID = sprintf("L%04d", seq_len(n)),
-    cell = seq_len(n),
-    wN = rep(c(0, 0.25, 1, 1), length.out = n),
-    AreaKm2 = c(rep(1, n - 20), rep(0.5, 20)),
-    NrName = rep(c("Boreal", "Parkland", "Grassland", "Foothills"),
-                 each = n / 4),
-    NsrName = rep(sprintf("NSR %02d", 1:8), each = n / 8),
-    LufName = rep(c("Lower Peace", "Red Deer"), length.out = n),
-    stringsAsFactors = FALSE
-  )
-}
-
-fake_settings <- function(...) {
-  settings <- unclass(prediction_config(enabled = TRUE))
-  changes <- list(...)
-  # `[<-` keeps a NULL as a NULL entry
-  settings[names(changes)] <- changes
-  settings
-}
-
-write_fake_map <- function(pipeline_dir, run, species, values,
-                           cells = fake_cells(),
-                           scenario = "current",
-                           settings = fake_settings(),
-                           maps = NULL,
-                           grid = paste(
-                             "published kgrid_test_v1",
-                             "(//server/kgrid_test_v1)"
-                           ),
-                           chosen = c(`7` = 7)) {
-  dir <- file.path(pipeline_dir, "predictions", run)
-  dir.create(dir, recursive = TRUE, showWarnings = FALSE)
-  saveRDS(
-    list(
-      species = species, run = run, runs = run,
-      scenario = scenario, grid = grid,
-      LinkID = cells$LinkID, cell = cells$cell,
-      chosen_draw = chosen, draw_distance = NULL,
-      climate = NULL, north = NULL, south = NULL,
-      maps = maps %||% list(median_draw = values),
-      caps = c(climate = 1.5, final = 0.99),
-      settings = settings
-    ),
-    file.path(dir, paste0(safe_name(species), "__", scenario,
-                          ".rds"))
-  )
-}
-
-fresh_dirs <- function(tag) {
-  root <- file.path(tempdir(), paste0("map_compare_", tag))
-  unlink(root, recursive = TRUE)
-  list(
-    baseline = file.path(root, "baseline"),
-    candidate = file.path(root, "candidate")
-  )
-}
-
-baseline_values <- function(cells = fake_cells()) {
-  set.seed(7)
-  stats::rgamma(nrow(cells), 2, 10)
-}
-
-# 2. Reading ----
+# 1. Reading ----
 
 test_that("read_map_prediction() reads a saved map and its setup", {
   dirs <- fresh_dirs("read")
@@ -139,7 +74,7 @@ test_that("prediction_draw_counts() reads prediction_summary.csv", {
   expect_null(prediction_draw_counts(file.path(tempdir(), "none")))
 })
 
-# 3. Alignment ----
+# 2. Alignment ----
 
 test_that("check_map_alignment() catches every mismatch at once", {
   dirs <- fresh_dirs("align")
@@ -201,7 +136,7 @@ test_that("check_map_alignment() catches every mismatch at once", {
   )
 })
 
-# 4. Comparing jobs ----
+# 3. Comparing jobs ----
 
 test_that("a map compared with itself has no difference", {
   dirs <- fresh_dirs("self")

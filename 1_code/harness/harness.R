@@ -60,6 +60,7 @@ load_harness <- function(
     "summarise.R",
     "compare.R",
     "map_compare.R",
+    "map_plots.R",
     "experiment.R",
     "new_experiment.R"
   )
