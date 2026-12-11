@@ -2188,7 +2188,7 @@ run_spatial_predictions <- function(config) {
     cluster <- parallel::makePSOCKcluster(workers)
     on.exit(parallel::stopCluster(cluster), add = TRUE)
     parallel::clusterCall(cluster, load_worker, project_root,
-                          getOption("sdm.hook_files"))
+                          getOption("sdm.hook_files"), .libPaths())
     tasks <- lapply(jobs, function(job) {
       list(job = job, config = config)
     })

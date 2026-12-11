@@ -47,9 +47,33 @@ models or reporting products.
 
 ### Prerequisites
 
-You need R 4.4 or later. Open the repository in VS Code, RStudio or
-Positron so the working directory is the repository root. Every
-path in this guide, and every script, assumes that.
+You need R 4.5 (the lockfile records 4.5.0). Open the repository in
+VS Code, RStudio or Positron so the working directory is the
+repository root. Every path in this guide, and every script,
+assumes that.
+
+### Install the packages
+
+Package versions are pinned with [renv](https://rstudio.github.io/renv/)
+in `renv.lock`, so everyone fits models with the same versions.
+Starting R in the repository root activates the project library
+(through `.Rprofile`). After cloning, install the locked versions
+once:
+
+```r
+install.packages("renv")
+renv::restore()
+```
+
+The first restore takes a while. `sciSpatialR` installs from
+GitHub (`ABbiodiversity/sciSpatialR`, at the locked commit), so it
+needs access to that repository.
+
+If you add or update a package, record it with `renv::snapshot()`
+and commit `renv.lock` with the code that needs it. `hexbin` is
+deliberately left out: the map-comparison scatter uses it when it
+is installed and falls back to square bins otherwise, so installing
+it would change the figures.
 
 
 ### Getting the data

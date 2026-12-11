@@ -33,7 +33,7 @@
 # 1. Setup ----
 
 ## 1.1 Load packages ----
-library(data.table) # reading sites.csv (version: 1.16.4)
+library(data.table) # reading sites.csv (version: 1.18.0)
 
 ## 1.2 Resolve paths ----
 project_root <- normalizePath(getwd(), winslash = "/")

@@ -578,7 +578,8 @@ run_jobs <- function(jobs, prepared, workers = 1L, verbose = TRUE) {
   on.exit(parallel::stopCluster(cluster), add = TRUE)
 
   parallel::clusterCall(
-    cluster, load_worker, project_root, getOption("sdm.hook_files")
+    cluster, load_worker, project_root, getOption("sdm.hook_files"),
+    .libPaths()
   )
 
   # Step 2: Each job carries only its own spec's prepared data
@@ -595,11 +596,20 @@ run_jobs <- function(jobs, prepared, workers = 1L, verbose = TRUE) {
 #'
 #' @param project_root Character. The repository root.
 #' @param hooks Character or NULL. The experiment's hook files.
+#' @param lib_paths Character or NULL. The main session's
+#'   .libPaths(), so a worker loads the same package versions
+#'   (the project's renv library) whatever folder it starts in.
 #' @return NULL, invisibly.
 #'
 #' @example # Example usage of the function
-#' # parallel::clusterCall(cluster, load_worker, root, NULL)
-load_worker <- function(project_root, hooks = NULL) {
+#' # parallel::clusterCall(cluster, load_worker, root, NULL,
+#' #                       .libPaths())
+load_worker <- function(project_root, hooks = NULL,
+                        lib_paths = NULL) {
+  if (!is.null(lib_paths)) {
+    .libPaths(lib_paths)
+  }
+
   session <- globalenv()
 
   source(

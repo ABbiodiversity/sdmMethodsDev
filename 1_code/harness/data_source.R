@@ -28,7 +28,7 @@
 # 1. Setup ----
 
 ## 1.1 Load packages ----
-library(data.table) # reads checksums.csv (version: 1.16.4)
+library(data.table) # reads checksums.csv (version: 1.18.0)
 
 ## 1.2 The pinned versions ----
 # `marker` is a file every copy holds, published or local, so a

@@ -27,7 +27,7 @@
 # 1. Setup ----
 
 ## 1.1 Load packages ----
-library(data.table) # grouped summaries (version: 1.16.4)
+library(data.table) # grouped summaries (version: 1.18.0)
 
 # 2. Finding stores ----
 

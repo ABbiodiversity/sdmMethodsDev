@@ -59,7 +59,9 @@ sdmMethodsDev/
 │   └── _scratch.R          # dated workspace for exploration
 ├── 2_pipeline/             # result stores and intermediates; gitignored
 ├── 3_output/<exp_id>/      # per-experiment outputs; summaries committed
-└── docs/                   # getting started, design, taxon quirks, vignettes
+├── docs/                   # getting started, design, taxon quirks, vignettes
+├── renv/, renv.lock        # pinned package versions; renv::restore()
+└── .renvignore             # folders renv does not scan for packages
 ```
 
 ## How it works
@@ -171,6 +173,9 @@ flowchart TD
 
 
 ## Getting started
+
+Packages are pinned with renv (`renv.lock`): run `renv::restore()`
+once after cloning, from the repository root.
 
 New to the repository? Work through the
 [getting-started guide](https://abbiodiversity.github.io/sdmMethodsDev/getting_started.html):

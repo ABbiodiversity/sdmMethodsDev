@@ -24,7 +24,7 @@
 # 1. Setup ----
 
 ## 1.1 Load packages ----
-library(data.table) # run log writing (version: 1.16.4)
+library(data.table) # run log writing (version: 1.18.0)
 
 # 2. experiment_config() ----
 

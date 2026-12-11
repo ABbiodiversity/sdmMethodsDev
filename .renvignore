@@ -1,0 +1,11 @@
+# Folders renv does not scan for package dependencies.
+# 0_data/v2_scripts/ holds the v2 code as received, kept for
+# reference and never run, so its packages are not this project's.
+# The data, pipeline and output folders hold no code that runs,
+# and are large enough to slow the scan.
+/0_data/
+/2_pipeline/
+/3_output/
+/docs/_site/
+/docs/.quarto/
+/temp/
