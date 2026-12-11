@@ -117,7 +117,7 @@ test_dataset_dir <- function(data_dir = NULL, check = TRUE) {
 
 #' Resolve the v2 Results Folder
 #'
-#' The parity reference, from _setup/06, is in abmiexplorer/.
+#' The parity reference, from _setup/07, is in abmiexplorer/.
 #' Files at the top level of the 2026-10-05 version are the
 #' retired network-drive build; nothing reads them.
 #'

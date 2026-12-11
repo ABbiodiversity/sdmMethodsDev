@@ -3,8 +3,8 @@
 # author: Brendan Casey
 # created: 2026-10-05
 # inputs:
-#   - 0_data/test_dataset/, from _setup/01-09, checked by 02
-#   - 0_data/v2_results/abmiexplorer/, from _setup/06
+#   - 0_data/test_dataset/, from _setup/01-03, checked by 04
+#   - 0_data/v2_results/abmiexplorer/, from _setup/07
 # outputs:
 #   in //ABMI-DATA2/science/sdmMethodsDev/0_data/ (SDM_SHARE_ROOT
 #   overrides it), for each dataset:
@@ -20,7 +20,7 @@
 #   - SDM_DATASET_VERSION sets the version (default: today's
 #     date, YYYY-MM-DD). SDM_PUBLISH picks the datasets,
 #     comma-separated (default: test_dataset,v2_results).
-#   - Run 02_validate_test_dataset.R first (not run here: it
+#   - Run 04_validate_test_dataset.R first (not run here: it
 #     re-reads every source).
 #   - Run from the repository root.
 # ---

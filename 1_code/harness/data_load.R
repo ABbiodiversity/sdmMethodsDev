@@ -12,7 +12,7 @@
 # outputs: none; returns objects in memory
 # notes:
 #   - Taxon-agnostic: file locations and covariate keys come from
-#     lookup/dataset_manifest.csv (_setup/07). The key is
+#     lookup/dataset_manifest.csv (_setup/03). The key is
 #     `<taxon>_<region>` for mammals, whose north and south files
 #     hold different values for the same deployment. A manifest
 #     row with region "province" names a separate province-wide
@@ -52,7 +52,7 @@ dataset_manifest <- function(data_dir) {
       "Dataset manifest not found:
   ", path,
       "
-Run 1_code/_setup/07_harmonize_lookups.R first.",
+Run 1_code/_setup/03_harmonize_lookups.R first.",
       call. = FALSE
     )
   }

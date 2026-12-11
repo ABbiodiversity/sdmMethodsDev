@@ -11,7 +11,7 @@
 #     - 0_data/bootstrap/vascular-plant-bootstrap-ids.Rdata
 #   in this repository:
 #     - 2_pipeline/v2_reference/bryophyte-bootstrap-ids.Rdata,
-#       from 03_rerun_bryophyte_v2_reference.R
+#       from 05_rerun_bryophyte_v2_reference.R
 # outputs:
 #   in 0_data/test_dataset/lookup/v2_bootstrap_ids/<taxon>/:
 #     - <species>.rds, one per species
@@ -23,7 +23,7 @@
 #   - Per species because the full sets are large (1.3 GB
 #     compressed for vascular plants). SDM_V2_BOOT_TAXA and
 #     SDM_V2_BOOT_SPECIES (comma-separated) select a subset.
-#   - Bryophytes use 03's regenerated draws (the published file
+#   - Bryophytes use 05's regenerated draws (the published file
 #     holds 3), which are not those behind COEFS.RData, so
 #     bryophyte parity against v2_results.csv stays
 #     distributional.
