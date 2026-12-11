@@ -143,6 +143,11 @@ config <- experiment_config(
 results <- run_experiment(
   config,
   translate = list(bird = bird_habitat_translation)
+  # With prediction enabled above, compare the maps with exp_000's
+  # cell by cell (harness/map_compare.R; docs/map_comparison.md):
+  # tables/map_comparison*.csv and figures/map_compare/. Needs
+  # exp_000's maps. Uncomment, with a comma after the line above:
+  #   steps = list(map_compare = map_compare_step())
 )
 
 # End of script ----

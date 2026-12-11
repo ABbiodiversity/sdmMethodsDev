@@ -5,10 +5,11 @@
 # inputs: none; temporary map files under tempdir()
 # outputs: none; testthat results
 # notes:
-#   - harness/map_compare.R sections 5-6: reading the predict
-#     step's map files, the alignment checks, and the comparison
-#     of every job, on a 20 x 20 synthetic grid. The files are
-#     built as write_species_prediction() writes them.
+#   - harness/map_compare.R sections 5, 6 and 8: reading the
+#     predict step's map files, the alignment checks, and the
+#     comparison of every job, on a 20 x 20 synthetic grid whose
+#     files are built as write_species_prediction() writes them;
+#     and when map_compare_step() skips.
 #   - compare_map_predictions() itself needs a config and the
 #     real grid; it is checked by comparing exp_000 with itself.
 #   - Fixtures (fake_cells(), write_fake_map() and the rest)
@@ -322,4 +323,42 @@ test_that("the summary gives the median and range across species", {
   # The log row has no md
   expect_equal(nrow(out$summary[metric == "md" & scale == "log"]),
                0L)
+})
+
+# 4. The step ----
+
+test_that("map_compare_step() checks its settings when made", {
+  expect_type(map_compare_step(), "closure")
+  expect_type(map_compare_step(stat = "mean", weights = "area"),
+              "closure")
+  expect_error(map_compare_step(stats = "mean"),
+               "unknown setting(s): stats", fixed = TRUE)
+  expect_error(map_compare_step(write = FALSE), "unknown")
+  # An unnamed setting reaches `...` after the two named arguments
+  expect_error(map_compare_step(TRUE, NULL, "mean"),
+               "name every setting")
+})
+
+test_that("map_compare_step() skips, saying why", {
+  root <- file.path(tempdir(), "map_compare_step")
+  unlink(root, recursive = TRUE)
+  dir.create(file.path(root, "2_pipeline", "exp_base"),
+             recursive = TRUE)
+  results <- list(kept = TRUE)
+  step <- map_compare_step()
+
+  config <- list(project_root = root, baseline = "exp_base",
+                 prediction = list(enabled = FALSE))
+  expect_message(out <- step(config, results), "prediction is off")
+  expect_identical(out, results)
+
+  config$prediction$enabled <- TRUE
+  config$baseline <- NULL
+  expect_message(out <- step(config, results), "no baseline")
+  expect_identical(out, results)
+
+  # A baseline run without prediction has no maps to compare with
+  config$baseline <- "exp_base"
+  expect_message(out <- step(config, results), "has no maps")
+  expect_identical(out, results)
 })

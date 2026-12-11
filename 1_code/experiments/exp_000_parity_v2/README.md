@@ -34,10 +34,23 @@ comparison.
 | Step | Script | Writes, in `3_output/exp_000_parity_v2/` |
 | --- | --- | --- |
 | compare | `01_compare_to_v2.R` | `tables/parity_terms.csv`, `tables/parity_summary.csv` |
+| predictions | `04_compare_predictions.R` | `tables/prediction_parity.csv`, `prediction_parity_summary.csv`; the v2 published-coefficient maps in `2_pipeline/exp_000_parity_v2/v2_published/` |
+| map_compare_v2 | `05_compare_maps_to_v2.R` | `tables/map_comparison_v2.csv`, `map_comparison_v2_zonal.csv`, `map_comparison_v2_summary.csv`; `figures/map_compare_v2/` |
 | plot | `02_plot_parity.R` | `figures/parity_<taxon>.png`, `parity_mean.png`, `parity_bell.png` |
 | report | `03_build_report.R` | `report.md` |
 
 `utils/parity_targets.R` holds the targets the compare step reads.
+`utils/v2_published_map.R` holds `published_set()` and the writer of
+the v2 maps, shared by steps 04 and 05.
+
+Step 05 is the cell-by-cell map comparison every experiment makes
+against exp_000 (`harness/map_compare.R`, `map_plots.R`), with v2 as
+the baseline: MD, MAD and its quantity and allocation components
+(by north/south/blend band and Natural Region), Pearson r and the
+slope, zonal contributions, and the difference histogram, map and
+scatter. "v2" is the map of v2's published coefficients through the
+predict step, not v2's own map files, which this repository does
+not hold.
 `v2_self_agreement.R` is not part of `run.R`: run it once, after
 `_setup/03` and `_setup/06`, to write
 `tables/v2_self_agreement.csv` and `v2_self_agreement_summary.csv`.

@@ -748,3 +748,20 @@ run record were written. The experiment and its `2_pipeline/` and
 **.gitignore.** Grid files, prediction RDS files, saved models,
 GeoTIFFs and PNGs are ignored. Only `prediction_summary.csv` and
 `prediction_parity.csv` are tracked.
+
+## 11. Comparing maps between experiments (2026-12-10)
+
+Comparing one experiment's maps with another's, cell by cell, is
+described in [map_comparison.md](map_comparison.md): MD, MAD and its
+quantity and allocation components, r and the slope, by north /
+south / blend band, Natural Region and zone, the alignment checks,
+and the figures. An experiment runs it with
+`steps = list(map_compare = map_compare_step())`; exp_000 compares
+its own maps with v2's in its step `05_compare_maps_to_v2.R`. Its
+section 7 records three findings that bear on this design: the
+median-draw rule picks the full-data fit (draw 1) for plants and
+mammals; maps hold cells at the 2.2e-16 logit floor; and a mammal
+hurdle fitted with an engine without coefficients cannot be mapped:
+its stored tables lack the Climate and pAspen slopes the hurdle map
+needs, and its fitted objects are not saved for the engine path
+(§2.6).

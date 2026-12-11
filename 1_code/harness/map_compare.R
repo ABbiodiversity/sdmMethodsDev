@@ -46,6 +46,10 @@
 #     that cannot be compared is a row with its `status`.
 #   - Reads the predict step's files; changes nothing in
 #     predict_spatial.R.
+#   - An experiment runs it with the opt-in step
+#     `steps = list(map_compare = map_compare_step())`; figures
+#     are in map_plots.R. docs/map_comparison.md describes the
+#     metrics, the checks and what is left out.
 # ---
 
 # 1. Setup ----
@@ -1016,6 +1020,103 @@ compare_map_predictions <- function(
   }
 
   invisible(out)
+}
+
+# 8. map_compare_step() ----
+
+#' A Step That Compares an Experiment's Maps with Its Baseline's
+#'
+#' For run_experiment()'s `steps`. Opt-in: an experiment that maps
+#' adds it, and run_experiment() itself is unchanged. It runs
+#' compare_map_predictions() and, with `figures`,
+#' write_map_comparison_figures(). It skips, with a message, when
+#' prediction is off, there is no baseline, or the baseline has
+#' no maps (run the baseline with prediction enabled first).
+#'
+#' @param figures Logical. Also draw the figures (about 3 s a
+#'   species).
+#' @param figure_species Character or NULL. Species to draw;
+#'   NULL for every species compared.
+#' @param ... Passed to compare_map_predictions(), e.g.
+#'   `baseline`, `stat`, `scenarios`, `strata`, `zones`,
+#'   `weights`, `baseline_pipeline_dir`. Checked when the step is
+#'   made, so a typo fails before anything is fitted.
+#' @return A function(config, results) for `steps`; it returns
+#'   `results` with `map_comparison` added (compare_map_set()'s
+#'   tables) when it ran.
+#'
+#' @example # Example usage of the function
+#' # results <- run_experiment(
+#' #   config, steps = list(map_compare = map_compare_step())
+#' # )
+map_compare_step <- function(figures = TRUE, figure_species = NULL,
+                             ...) {
+  settings <- list(...)
+  allowed <- setdiff(names(formals(compare_map_predictions)),
+                     c("candidate_config", "write"))
+  unknown <- setdiff(names(settings), allowed)
+
+  if (length(settings) > 0 &&
+        (is.null(names(settings)) || any(!nzchar(names(settings))))) {
+    stop("map_compare_step(): name every setting in `...`.",
+         call. = FALSE)
+  }
+
+  if (length(unknown) > 0) {
+    stop("map_compare_step(): unknown setting(s): ",
+         paste(unknown, collapse = ", "), ". It takes ",
+         paste(allowed, collapse = ", "), ".", call. = FALSE)
+  }
+
+  force(figures)
+  force(figure_species)
+
+  function(config, results) {
+    # Step 1: Skip, saying why, when there is nothing to compare
+    if (!isTRUE(config$prediction$enabled)) {
+      message("Map comparison: prediction is off; skipped.")
+      return(results)
+    }
+
+    baseline <- settings$baseline %||% config$baseline
+
+    if (is.null(baseline)) {
+      message("Map comparison: no baseline; skipped.")
+      return(results)
+    }
+
+    baseline_maps <- settings$baseline_pipeline_dir %||%
+      file.path(config$project_root, "2_pipeline", baseline)
+
+    if (!dir.exists(file.path(baseline_maps, "predictions"))) {
+      message(
+        "Map comparison: ", baseline, " has no maps in ",
+        baseline_maps, ". Run it with prediction enabled first; ",
+        "skipped."
+      )
+      return(results)
+    }
+
+    # Step 2: The tables, then the figures
+    cat("\n== map comparison with ", baseline, " ==\n", sep = "")
+    settings$baseline <- baseline
+    out <- do.call(compare_map_predictions,
+                   c(list(candidate_config = config), settings))
+
+    if (isTRUE(figures)) {
+      write_map_comparison_figures(
+        config,
+        species = figure_species,
+        baseline = baseline,
+        scenario = (settings$scenarios %||% "current")[1],
+        stat = settings$stat %||% "median_draw",
+        baseline_pipeline_dir = baseline_maps
+      )
+    }
+
+    results$map_comparison <- out
+    results
+  }
 }
 
 # End of script ----

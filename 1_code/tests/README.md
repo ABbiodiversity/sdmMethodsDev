@@ -13,6 +13,10 @@ from the repository root.
 | `testthat/test-new_experiment.R` | Slugs, numbering and scaffolding of `new_experiment()`, including `species.csv` and `hooks/` |
 | `testthat/test-results.R` | Shard merging, seeds, spatial CV folds, baseline comparison, draw summaries |
 | `testthat/test-specs.R` | Every standard spec validates; `replace_stage_method()`; hurdle; error reporting; `stage_models` |
+| `testthat/test-map_compare.R` | `map_difference()` against Pontius (2022) Table 8.1 and hand-worked strata; quantity + allocation across + within = MAD; weights; the log-scale offset; zonal contributions sum to the province |
+| `testthat/test-map_compare_predictions.R` | Reading saved maps, every alignment check, the comparison of every species (statuses, draw counts, the summary), and when `map_compare_step()` skips |
+| `testthat/test-map_plots.R` | Each map-comparison figure builds, and draws the right data (fitted slope, grey cells, bars that sum to MAD) |
+| `testthat/helper-map_compare.R` | Not a test: the 20 x 20 synthetic grid and fake map files the two files above share; testthat loads it first |
 
 ```sh
 Rscript 1_code/tests/run_tests.R

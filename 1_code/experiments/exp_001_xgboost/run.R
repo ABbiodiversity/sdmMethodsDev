@@ -15,6 +15,8 @@
 #     - tables/ (summaries, prediction_summary.csv, and
 #       comparison_metrics.csv against exp_000), maps/,
 #       run_record.md
+#     - tables/map_comparison*.csv and figures/map_compare/, its
+#       maps against exp_000's (map_compare_step())
 # notes:
 #   - Does xgboost fit the habitat stage better than v2's GLMs?
 #     See README.md. Only each spec's `habitat_stage` changes
@@ -68,7 +70,11 @@ config <- experiment_config(
 )
 
 # 2. Run ----
-# Fit, summarize, and compare with exp_000
-results <- run_experiment(config)
+# Fit, map, summarize, and compare with exp_000: the model fit,
+# then the maps cell by cell (harness/map_compare.R)
+results <- run_experiment(
+  config,
+  steps = list(map_compare = map_compare_step())
+)
 
 # End of script ----

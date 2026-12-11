@@ -47,6 +47,8 @@ its `run.R`, or a function in its `hooks/` (see the
 | `result.R` | The result store: writes and reads its files |
 | `summarise.R` | `collect_results()`: stores to summary tables |
 | `compare.R` | `compare_experiments()`: one experiment against another; `default_compare_metrics()` |
+| `map_compare.R` | Map comparison, one experiment's maps against another's, cell by cell: `map_difference()` (MD, MAD, its quantity and allocation components, r, slope), `map_difference_zonal()`, `check_map_alignment()`, `compare_map_predictions()`, and the opt-in step `map_compare_step()`. See [`docs/map_comparison.md`](../../docs/map_comparison.md) |
+| `map_plots.R` | Figures for the map comparison: difference histogram, map and scatter, component and zonal charts; `write_map_comparison_figures()` |
 | `run_record.R` | `run_record()`: writes `run_record.md`, with provenance |
 
 ## What `run_experiment()` does
@@ -65,7 +67,9 @@ its `run.R`, or a function in its `hooks/` (see the
 4. **Summarize.** `collect_results()` writes `3_output/<id>/tables/`.
 5. **Compare.** Every experiment except the baseline writes
    `tables/comparison_metrics.csv` against exp_000.
-6. **Steps.** The experiment's own `steps`, in order.
+6. **Steps.** The experiment's own `steps`, in order. An
+   experiment that maps can add `map_compare_step()`, which
+   compares its maps with the baseline's cell by cell.
 7. **Record.** `run_record.md`.
 
 `run_experiment(config, fit = FALSE)` re-summarizes existing stores.
@@ -129,6 +133,13 @@ change from v2.
 | `grid_summary.csv` | taxon × region × species × `grid_unit` | Response scale; pure stand at the stage's constants (`Climate` 0) |
 | `coefficient_summary.csv` | run × region × stage × species × term | Gitignored. Term meaning varies by taxon and stage |
 | `comparison_metrics.csv` | species × metric | Against exp_000; both sides' summaries, the difference, and whether this run did better. Gitignored |
+| `map_comparison.csv` | species × scenario × stratification × scale | `map_compare_step()` only. This run's maps against the baseline's: MD, MAD, quantity, allocation across and within strata, r, slope, and each side's draws and caps; `status` for species not compared |
+| `map_comparison_zonal.csv` | species × scenario × zone variable × zone | MD and MAD within each zone, and its contribution to the provincial value |
+| `map_comparison_summary.csv` | taxon × stratification × scale × metric | Median and range across species |
+
+With `map_compare_step()`, `3_output/<id>/figures/map_compare/`
+(gitignored) holds each species' difference histogram, map and
+scatter, and the component and zonal charts.
 
 Metrics: `auc`, `deviance_explained`, `rmse`, `spearman`,
 `calibration_slope`, `prevalence`, `n`. They score each run's final

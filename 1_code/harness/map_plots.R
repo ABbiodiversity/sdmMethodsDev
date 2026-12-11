@@ -603,6 +603,9 @@ plot_map_components <- function(comparisons,
     ggplot2::geom_col(width = 0.6, colour = "white",
                       linewidth = 0.4) +
     ggplot2::facet_wrap(~species, scales = "free_y") +
+    # Three significant figures: maps that agree to rounding
+    # (1e-15) otherwise get eight-digit axis labels
+    ggplot2::scale_y_continuous(labels = function(b) signif(b, 3)) +
     ggplot2::scale_fill_manual(
       values = colours$components, labels = labels,
       breaks = parts, name = NULL
@@ -682,6 +685,7 @@ plot_zonal_contributions <- function(zonal, zone_var = "NrName",
       guide = "none"
     ) +
     ggplot2::facet_wrap(~species, scales = "free_x") +
+    ggplot2::scale_x_continuous(labels = function(b) signif(b, 3)) +
     ggplot2::labs(
       x = if (measure == "md_contribution") {
         "Contribution to the provincial MD"
@@ -719,6 +723,16 @@ plot_zonal_contributions <- function(zonal, zone_var = "NrName",
 #' @param write_tif Logical. Also write each difference GeoTIFF.
 #' @param baseline_pipeline_dir Character or NULL. The baseline's
 #'   pipeline folder; NULL for 2_pipeline/<baseline>.
+#' @param baseline_label Character or NULL. The baseline's name in
+#'   subtitles; NULL for `baseline`.
+#' @param figure_dir Character or NULL. Where figures go; NULL for
+#'   the candidate's figures/map_compare/.
+#' @param comparison,zonal Tables from compare_map_set() or NULL.
+#'   Given, the component and zonal charts are drawn from them;
+#'   NULL draws every experiment's map_comparison.csv
+#'   (collect_map_comparisons()) and the candidate's
+#'   map_comparison_zonal.csv. Pass them for a comparison written
+#'   under other names (e.g. exp_000 against v2).
 #' @return The paths written, invisibly.
 #'
 #' @example # Example usage of the function
@@ -736,7 +750,11 @@ write_map_comparison_figures <- function(
   limits = NULL,
   negligible_share = 0.01,
   write_tif = FALSE,
-  baseline_pipeline_dir = NULL
+  baseline_pipeline_dir = NULL,
+  baseline_label = NULL,
+  figure_dir = NULL,
+  comparison = NULL,
+  zonal = NULL
 ) {
   check_plot_packages(c("ggplot2", "terra", "sciSpatialR"))
   root <- candidate_config$project_root
@@ -748,8 +766,11 @@ write_map_comparison_figures <- function(
 
   baseline_pipeline_dir <- baseline_pipeline_dir %||%
     file.path(root, "2_pipeline", baseline)
-  fig_dir <- file.path(candidate_config$out_dir, "figures",
-                       "map_compare")
+  baseline_label <- baseline_label %||% baseline %||%
+    basename(baseline_pipeline_dir)
+  candidate_label <- basename(candidate_config$out_dir)
+  fig_dir <- figure_dir %||%
+    file.path(candidate_config$out_dir, "figures", "map_compare")
   dir.create(fig_dir, recursive = TRUE, showWarnings = FALSE)
 
   grid <- load_spatial_grid(candidate_config$prediction$grid_dir)
@@ -797,8 +818,7 @@ write_map_comparison_figures <- function(
 
     stem <- safe_name(job$species)
     heading <- paste0(job$taxon, ": ", job$species)
-    versus <- paste0(basename(candidate_config$out_dir), " vs ",
-                     baseline %||% basename(baseline_pipeline_dir),
+    versus <- paste0(candidate_label, " vs ", baseline_label,
                      " (", stat, ", ", scenario, ")")
 
     save(plot_difference_histogram(one$d, title = heading,
@@ -820,8 +840,17 @@ write_map_comparison_figures <- function(
          paste0(stem, "__scatter.png"), 11, 4.8)
   }
 
-  # Step 2: Across experiments, and by zone
-  compared <- collect_map_comparisons(file.path(root, "3_output"))
+  # Step 2: Across experiments, and by zone. A comparison passed
+  # in is one experiment's: its bar is named for the candidate.
+  compared <- if (is.null(comparison)) {
+    collect_map_comparisons(file.path(root, "3_output"))
+  } else {
+    one <- copy(as.data.table(comparison))
+    if (!"experiment" %in% names(one)) {
+      one[, experiment := candidate_label]
+    }
+    one
+  }
   drawn <- vapply(jobs, `[[`, character(1), "species")
 
   if (nrow(compared) > 0 && any(compared$species %in% drawn)) {
@@ -837,8 +866,12 @@ write_map_comparison_figures <- function(
   zonal_path <- file.path(candidate_config$out_dir, "tables",
                           "map_comparison_zonal.csv")
 
-  if (file.exists(zonal_path)) {
+  if (is.null(zonal) && file.exists(zonal_path)) {
     zonal <- fread(zonal_path, na.strings = "")
+  }
+
+  if (!is.null(zonal) && nrow(zonal) > 0) {
+    zonal <- as.data.table(zonal)
     zonal <- zonal[zonal$species %in% drawn &
                      zonal$zone_var == zone_var]
 

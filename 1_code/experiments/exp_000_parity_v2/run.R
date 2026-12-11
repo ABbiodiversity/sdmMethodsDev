@@ -12,10 +12,14 @@
 #   in 2_pipeline/exp_000_parity_v2/:
 #     - <run>/<region>/ result stores, and run_log.csv
 #     - predictions/<run>/, the per-cell maps as RDS
+#     - v2_published/predictions/<run>/, the maps of v2's
+#       published coefficients (step 04)
 #   in 3_output/exp_000_parity_v2/:
 #     - tables/, figures/, report.md, run_record.md
 #     - maps/<run>/, the GeoTIFF maps, and
 #       tables/prediction_summary.csv and prediction_parity.csv
+#     - tables/map_comparison_v2*.csv and figures/map_compare_v2/,
+#       exp_000's maps against v2's (step 05)
 # notes:
 #   - The validation gate and the baseline for every experiment:
 #     each taxon's v2 spec against the published v2 output.
@@ -110,6 +114,11 @@ results <- run_experiment(
     # The maps against v2's map scripts and published coefficients
     predictions = script_step(
       file.path(exp_dir, "04_compare_predictions.R")
+    ),
+    # The same cell-by-cell map comparison experiments make
+    # against exp_000, here exp_000 against v2 (needs step 04)
+    map_compare_v2 = script_step(
+      file.path(exp_dir, "05_compare_maps_to_v2.R")
     ),
     plot = script_step(file.path(exp_dir, "02_plot_parity.R")),
     report = script_step(file.path(exp_dir, "03_build_report.R"))

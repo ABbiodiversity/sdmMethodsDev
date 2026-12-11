@@ -16,6 +16,9 @@
 #     port check, the model check and why a species misses its
 #     indicative target
 #   - `results$prediction_parity`
+#   - 2_pipeline/exp_000_parity_v2/v2_published/predictions/<run>/
+#     <species>__<scenario>.rds, the map of v2's published
+#     coefficients from layer B, for 05_compare_maps_to_v2.R
 # notes:
 #   - docs/prediction_design.md section 4, two layers:
 #     - A, the port check (a gate): the predict step's map of
@@ -42,6 +45,8 @@
 #   - Computes on the cells the predict step computed, so the
 #     caps match it: every cell, or the extent when the run's caps
 #     come from the extent.
+#   - published_set() lives in utils/v2_published_map.R (moved
+#     there unchanged on 2026-12-10), shared with step 05.
 # ---
 
 # 1. Setup ----
@@ -54,6 +59,8 @@ exp_dir <- file.path(config$project_root, "1_code", "experiments",
                      "exp_000_parity_v2")
 source(file.path(exp_dir, "utils", "parity_targets.R"))
 source(file.path(exp_dir, "utils", "v2_map_transcription.R"))
+# published_set() and the writer of the v2 maps 05 compares with
+source(file.path(exp_dir, "utils", "v2_published_map.R"))
 
 settings <- config$prediction
 targets <- prediction_parity_targets()
@@ -93,80 +100,7 @@ compare_maps <- function(candidate, reference, area) {
   )
 }
 
-# 3. published_set() ----
-
-#' v2's Published Coefficients as a Harness Coefficient Set
-#'
-#' Each term of the harness's own set (the template) takes v2's
-#' published value under the same name or v2's label for it:
-#' plant_v2_term_labels() for plants; for birds, TreedFenR to
-#' TreedFen8 read v2's single TreedFen. A term v2 does not
-#' publish is left out.
-#'
-#' @param template A coefficient set (harness names), draw 1.
-#' @param published The species' rows of v2_results.csv.
-#' @param taxon Character.
-#' @return A coefficient set, `boot` 0.
-#'
-#' @example # Example usage of the function
-#' # published_set(sets[["1"]], v2_rows, "bird")
-published_set <- function(template, published, taxon) {
-  plant <- taxon %in% c("bryophyte", "lichen", "mite",
-                        "vascular_plant")
-
-  lookup <- function(terms, rows) {
-    values <- stats::setNames(rows$v2_median, rows$term)
-
-    stats::setNames(vapply(terms, function(t) {
-      candidates <- c(
-        t,
-        if (plant) plant_v2_term_labels(t)$v2_term,
-        if (taxon == "bird" && grepl("^TreedFen[R1-8]$", t)) {
-          "TreedFen"
-        }
-      )
-      hit <- candidates[candidates %in% names(values)]
-      if (length(hit) == 0) NA_real_ else values[[hit[1]]]
-    }, numeric(1)), terms)
-  }
-
-  climate <- published[published$stage == "climate", ]
-
-  regions <- lapply(names(template$regions), function(region) {
-    table <- template$regions[[region]]
-    rows <- published[published$stage == "habitat" &
-                        published$region == region, ]
-
-    if (is.list(table)) {
-      out <- lapply(names(table), function(part) {
-        v <- lookup(names(table[[part]]), rows[rows$part == part, ])
-        v[!is.na(v)]
-      })
-      stats::setNames(out, names(table))
-    } else {
-      v <- lookup(names(table), rows)
-      v[!is.na(v)]
-    }
-  })
-  names(regions) <- names(template$regions)
-
-  # A region v2 publishes nothing for is one v2 did not model, so
-  # v2's single-region rule applies, not a map of zeros
-  published_regions <- unique(
-    published$region[published$stage == "habitat"]
-  )
-  regions <- regions[names(regions) %in% published_regions]
-
-  list(
-    boot = 0L,
-    climate = data.frame(term = climate$term,
-                         estimate = climate$v2_median),
-    regions = regions,
-    models = list()
-  )
-}
-
-# 4. Compare ----
+# 3. Compare ----
 
 if (!isTRUE(settings$enabled)) {
   message("Prediction parity: prediction is off; skipped.")
@@ -291,6 +225,14 @@ if (!isTRUE(settings$enabled)) {
         v2_set <- published_set(sets[["1"]], published, job$taxon)
         v2_map <- predict_draw(v2_set, job, member, full, out,
                                out_index, config)
+
+        # Kept for 05_compare_maps_to_v2.R, under the names of the
+        # harness maps it is compared with (sd is not a map of the
+        # species, so it has no v2 counterpart)
+        write_v2_published_map(
+          job, scenario, v2_map, out,
+          setdiff(names(mapped$maps), "sd"), config, grid
+        )
 
         candidates <- list(median_draw = stage_map)
 
