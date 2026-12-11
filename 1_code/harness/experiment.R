@@ -837,8 +837,7 @@ script_step <- function(path) {
   force(path)
 
   if (!file.exists(path)) {
-    stop("Step script not found:
-  ", path, call. = FALSE)
+    stop("Step script not found:\n  ", path, call. = FALSE)
   }
 
   function(config, results) {

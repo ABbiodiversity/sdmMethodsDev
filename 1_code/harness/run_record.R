@@ -71,6 +71,9 @@ fmt_value <- function(x, digits = 4L) {
 
 #' Render a Data Frame as a Markdown Table
 #'
+#' Also used by `_prediction_grid/02_qa_prediction_grid.R`, which
+#' sources this file for it.
+#'
 #' @param df A data frame. Zero rows renders as "_None._" so the
 #'   section still appears in a diff.
 #' @param digits Integer. Decimal places for numeric columns.
@@ -83,7 +86,11 @@ md_table <- function(df, digits = 4L) {
     return("_None._")
   }
 
-  cells <- lapply(df, fmt_value, digits = digits)
+  # A bare | inside a cell would end the cell early and break the
+  # table, so it is escaped
+  cells <- lapply(df, function(x) {
+    gsub("|", "\\|", fmt_value(x, digits = digits), fixed = TRUE)
+  })
   names(cells) <- names(df)
 
   header <- paste("|", paste(names(df), collapse = " | "), "|")
