@@ -72,7 +72,8 @@ its `run.R`, or a function in its `hooks/` (see the
    compares its maps with the baseline's cell by cell.
 7. **Record.** `run_record.md`.
 
-`run_experiment(config, fit = FALSE)` re-summarizes existing stores.
+`run_experiment(config, fit = FALSE)` re-summarizes existing stores
+without re-mapping them; add `predict = TRUE` to re-map them too.
 Nothing outside `2_pipeline/<id>/` and `3_output/<id>/` is written.
 
 ## `experiment_config()` arguments

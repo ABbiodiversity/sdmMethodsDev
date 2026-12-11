@@ -451,6 +451,27 @@ model class, with the class indicator, the cell's climate, and the
 stage constants. It predicts those rows with the saved object and
 mixes the results as in §2.2.
 
+- **What is saved.** Only the predictor, the formulas and, for a
+  hurdle, each half's predictor (`slim_selection()`). The
+  predictor's enclosure keeps only the objects it reads, and
+  formula environments are detached, so the training frame isn't
+  written. A file over 25 MB raises a warning. Each species folder
+  also holds `species.txt`, the species' own name, because
+  `safe_name()` can change it.
+- **Engine hurdles.** An engine's hurdle still writes its grid
+  tables (at Climate = 0, pAspen = 0) for per-stage comparison. Those
+  tables have no Climate or pAspen slopes, so its object is saved
+  too. The map predicts both halves per cell: presence on the logit
+  link times abundance on the log link.
+- **Pooled seasons.** Saved objects can't be averaged as tables.
+  `pool_seasons()` keeps each season's set. The engine path predicts
+  each season and averages the results: on the response scale for
+  habitat, and on the link scale for climate, as the climate
+  coefficients are averaged.
+- **Stale outputs.** Before a species is mapped, its earlier RDS,
+  rasters and quick-looks for the configured scenarios are removed,
+  so if the species fails, map comparison has no old map to read.
+
 This is new and has no v2.0 counterpart, so it isn't part of parity.
 When prediction is off, nothing is saved, and stores are unchanged.
 `compare_stores.R` doesn't read `_models/`.
@@ -636,8 +657,9 @@ while porting, for review.
 
 **Limits of the engine path (§2.6).**
 
-- It supports `combine = "mixture"` only. A mammal hurdle fitted with
-  another engine stops with a message.
+- An engine-fitted mammal hurdle is mapped per cell from both saved
+  halves. Stores fitted before this was added didn't save hurdle
+  objects. Those runs stop with a message and must be refitted.
 - Plant prediction-matrix rows have no stand ages, so aged classes
   take their stand type's row.
 - The bird matrices have no rows for linear features or wellsites,

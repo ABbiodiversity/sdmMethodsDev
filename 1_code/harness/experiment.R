@@ -297,18 +297,8 @@ experiment_config <- function(
   if (!inherits(prediction, "prediction_config")) {
     problem("`prediction` must be made by prediction_config().")
   } else if (isTRUE(prediction$enabled)) {
-    tryCatch(
-      prediction_grid_dir(prediction$grid_dir),
-      error = function(e) problem(conditionMessage(e))
-    )
-
-    # The default maps only the regions v2 published, so v2's
-    # results must be readable before anything is fitted
-    if (identical(prediction$regions, "v2")) {
-      tryCatch(
-        v2_published_regions(),
-        error = function(e) problem(conditionMessage(e))
-      )
+    for (one in prediction_readiness(prediction)) {
+      problem(one)
     }
 
     unmapped <- names(specs)[vapply(
@@ -470,6 +460,33 @@ print.experiment_config <- function(x, ...) {
   invisible(x)
 }
 
+## 2.3 prediction_readiness() ----
+
+#' Problems That Would Stop Prediction, Found Before Fitting
+#'
+#' The grid must be readable and, with the default `regions =
+#' "v2"`, so must v2's published regions.
+#'
+#' @param prediction A prediction_config().
+#' @return A character vector of problems; empty when ready.
+#'
+#' @example # Example usage of the function
+#' # prediction_readiness(prediction_config(enabled = TRUE))
+prediction_readiness <- function(prediction) {
+  problems <- character(0)
+  note <- function(e) {
+    problems <<- c(problems, conditionMessage(e))
+  }
+
+  tryCatch(prediction_grid_dir(prediction$grid_dir), error = note)
+
+  if (identical(prediction$regions, "v2")) {
+    tryCatch(v2_published_regions(), error = note)
+  }
+
+  problems
+}
+
 # 3. run_experiment() ----
 
 #' Fit, Summarize, Compare with the Baseline, Run the
@@ -479,9 +496,11 @@ print.experiment_config <- function(x, ...) {
 #' @param fit Logical. FALSE skips fitting and re-summarizes the
 #'   stores already in pipeline_dir.
 #' @param predict Logical or NULL. Map the stored models onto the
-#'   prediction grid (run_spatial_predictions()). NULL follows
-#'   `config$prediction$enabled`; with `fit = FALSE` this re-maps
-#'   existing stores without refitting.
+#'   prediction grid (run_spatial_predictions()). NULL maps only
+#'   after a fit, and only when `config$prediction$enabled`, so
+#'   `fit = FALSE` re-summarizes without re-mapping. To re-map
+#'   existing stores without refitting, pass `fit = FALSE,
+#'   predict = TRUE`.
 #' @param steps Named list of functions, run in order after the
 #'   summary tables are written. Each takes `config` and
 #'   `results` and returns `results`, which it may add to.
@@ -503,11 +522,19 @@ run_experiment <- function(
   record = TRUE
 ) {
   started <- Sys.time()
-  predict <- predict %||% isTRUE(config$prediction$enabled)
+  predict <- predict %||% (fit && isTRUE(config$prediction$enabled))
 
   # Asked for here but off in the config: predict with its other
-  # settings
-  if (predict) {
+  # settings, checked now (experiment_config() skipped the checks)
+  # so a missing grid stops the run before any fitting
+  if (predict && !isTRUE(config$prediction$enabled)) {
+    problems <- prediction_readiness(config$prediction)
+
+    if (length(problems) > 0) {
+      stop("Cannot predict: ", paste(problems, collapse = " "),
+           call. = FALSE)
+    }
+
     config$prediction$enabled <- TRUE
   }
 

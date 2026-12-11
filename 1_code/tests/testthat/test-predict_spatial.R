@@ -7,8 +7,9 @@
 # notes:
 #   - The rules of harness/predict_spatial.R that do not need the
 #     grid: settings checks, the class-map lookup, v2's links, the
-#     single-region rules and the season pooling. The full port is
-#     checked against v2's scripts by exp_000's
+#     single-region rules, the season pooling, and the saving,
+#     naming and clearing of what the predict step reads. The
+#     full port is checked against v2's scripts by exp_000's
 #     04_compare_predictions.R.
 #   - Run through 1_code/tests/run_tests.R.
 # ---
@@ -158,6 +159,107 @@ test_that("seasons pool as v2 averages its .all tables", {
     stats::plogis(mean(stats::qlogis(c(0.6, 0.8))))
   )
   expect_equal(pooled[["1"]]$climate$estimate, 2)
+
+  # Saved objects cannot be averaged as tables: each season's set
+  # is kept for the engine paths
+  expect_length(pooled[["1"]]$seasons, 2)
+  expect_length(season_sets(pooled[["1"]]), 2)
+  expect_length(season_sets(one(0.2, 0.6, 1)[["1"]]), 1)
+})
+
+test_that("the hurdle spec must name all three tables", {
+  bad <- mammal_spec()$spatial
+  bad$habitat_stages <- bad$habitat_stages[c("presence", "total")]
+  expect_match(check_spatial_spec(bad), "abundance")
+})
+
+test_that("the cell sample leaves the session's seed as it was", {
+  saved <- if (exists(".Random.seed", envir = globalenv())) {
+    get(".Random.seed", envir = globalenv())
+  }
+  on.exit(if (!is.null(saved)) {
+    assign(".Random.seed", saved, envir = globalenv())
+  })
+  cells <- data.frame(wN = rep(c(0, 0.5, 1), each = 20))
+
+  if (exists(".Random.seed", envir = globalenv())) {
+    rm(".Random.seed", envir = globalenv())
+  }
+  sample_cells_for_draws(cells, 9L, 1L)
+  expect_false(exists(".Random.seed", envir = globalenv(),
+                      inherits = FALSE))
+
+  set.seed(99)
+  before <- get(".Random.seed", envir = globalenv())
+  sample_cells_for_draws(cells, 9L, 1L)
+  expect_identical(get(".Random.seed", envir = globalenv()), before)
+})
+
+test_that("model folders map back to the species' own names", {
+  dir <- withr::local_tempdir()
+  dir.create(file.path(dir, "Carex_sp"))
+  writeLines("Carex sp", file.path(dir, "Carex_sp", "species.txt"))
+  dir.create(file.path(dir, "Moss_x"))
+  dir.create(file.path(dir, "AMRO"))
+
+  expect_setequal(
+    model_species(dir, known = c("Moss x", "AMRO")),
+    c("Carex sp", "Moss x", "AMRO")
+  )
+})
+
+test_that("a species' earlier outputs are cleared before mapping", {
+  root <- withr::local_tempdir()
+  config <- list(
+    pipeline_dir = file.path(root, "pipe"),
+    out_dir = file.path(root, "out"),
+    prediction = list(scenarios = "current")
+  )
+  job <- list(species = "AMRO", label = "bird")
+  rds_dir <- file.path(config$pipeline_dir, "predictions", "bird")
+  map_dir <- file.path(config$out_dir, "maps", "bird")
+  dir.create(rds_dir, recursive = TRUE)
+  dir.create(file.path(map_dir, "png"), recursive = TRUE)
+  stale <- c(
+    file.path(rds_dir, "AMRO__current.rds"),
+    file.path(map_dir, "AMRO__current__median_draw.tif"),
+    file.path(map_dir, "png", "AMRO__current__mean.png")
+  )
+  kept <- c(
+    file.path(rds_dir, "AMRO2__current.rds"),
+    file.path(map_dir, "AMRO2__current__median_draw.tif")
+  )
+  file.create(c(stale, kept))
+
+  clear_species_outputs(job, config)
+  expect_false(any(file.exists(stale)))
+  expect_true(all(file.exists(kept)))
+})
+
+test_that("a saved stage keeps its predictor but not its data", {
+  dir <- withr::local_tempdir()
+  make <- function() {
+    data <- data.frame(x = stats::runif(2e5))
+    slope <- 2
+    selection_result(
+      fit = NULL, coefficients = NULL, ic_table = NULL,
+      predict = function(newdata, type = "link") newdata$x * slope
+    )
+  }
+  selected <- make()
+  selected$parts <- list(presence = make(), abundance = make())
+
+  path <- save_stage_model(selected, file.path(dir, "A_b"), "A b",
+                           1L, "habitat")
+  saved <- readRDS(path)
+
+  # The 1.6 MB frame is left behind; only `slope` is carried
+  expect_lt(file.size(path), 2e5)
+  expect_setequal(ls(environment(saved$predict)), "slope")
+  expect_equal(saved$predict(data.frame(x = 3)), 6)
+  expect_equal(saved$parts$abundance$predict(data.frame(x = 1)), 2)
+  expect_equal(readLines(file.path(dir, "A_b", "species.txt")),
+               "A b")
 })
 
 test_that("an extent names its cells", {

@@ -1211,19 +1211,17 @@ run_one_draw <- function(
     )
   }
 
-  # A stage the stores cannot carry (no coefficients) keeps its
-  # fitted object, for the predict step
+  # A stage the stores cannot carry as coefficients keeps its
+  # fitted object, for the predict step. That includes an engine's
+  # hurdle: its grid tables have no Climate or pAspen slopes, so
+  # it is mapped cell by cell from the object.
   if (!is.null(models_dir)) {
     for (stage_name in names(result$stage_selected)) {
       selected <- result$stage_selected[[stage_name]]
-      no_coefficients <- is.null(selected$coefficients) &&
-        is.null(selected$outputs)
 
-      if (no_coefficients) {
-        dir.create(models_dir, recursive = TRUE, showWarnings = FALSE)
-        saveRDS(selected, file.path(
-          models_dir, paste0(boot, "__", stage_name, ".rds")
-        ))
+      if (is.null(selected$coefficients)) {
+        save_stage_model(selected, models_dir, species, boot,
+                         stage_name)
       }
     }
   }
@@ -1405,6 +1403,142 @@ run_meta <- function(p, region) {
 #' # safe_name("Black Bear") # "Black_Bear"
 safe_name <- function(x) {
   gsub("[^A-Za-z0-9._-]", "_", x)
+}
+
+## 6.4 save_stage_model() ----
+
+#' Save the Part of a Fitted Stage That Prediction Needs
+#'
+#' Keeps the formulas and the predictor (and each hurdle part's),
+#' with the predictor's enclosure cut down to the objects it
+#' reads, so the training frame and the other candidates are not
+#' written. The folder also records the species' own name, which
+#' safe_name() may have changed.
+#'
+#' @param selected A selection result.
+#' @param models_dir Character. The species' model folder.
+#' @param species Character. The species' own name.
+#' @param boot Integer.
+#' @param stage_name Character.
+#' @param warn_mb Numeric. Warn when the file is larger.
+#' @return The file path, invisibly.
+#'
+#' @example # Example usage of the function
+#' # save_stage_model(selected, dir, "AMRO", 1, "habitat")
+save_stage_model <- function(selected, models_dir, species, boot,
+                             stage_name, warn_mb = 25) {
+  dir.create(models_dir, recursive = TRUE, showWarnings = FALSE)
+  name_file <- file.path(models_dir, "species.txt")
+
+  if (!file.exists(name_file)) {
+    writeLines(species, name_file)
+  }
+
+  path <- file.path(models_dir,
+                    paste0(boot, "__", stage_name, ".rds"))
+  saveRDS(slim_selection(selected), path)
+
+  size_mb <- file.size(path) / 1024^2
+
+  if (isTRUE(size_mb > warn_mb)) {
+    warning(
+      "The saved ", stage_name, " object for ", species, ", draw ",
+      boot, ", is ", round(size_mb, 1), " MB; its predictor may ",
+      "still hold the training data.", call. = FALSE
+    )
+  }
+
+  invisible(path)
+}
+
+## 6.5 slim_selection() ----
+
+#' A Selection Result Cut Down to What Prediction Reads
+#'
+#' @param selected A selection result.
+#' @return A list of `formula`, `formulas`, `rule`, `predict`
+#'   and, for a hurdle, `parts` in the same shape.
+#'
+#' @example # Example usage of the function
+#' # slim_selection(selected)
+slim_selection <- function(selected) {
+  out <- list(
+    formula = selected$formula,
+    # A formula's environment can hold the frame it was built in
+    formulas = lapply(selected$formulas, function(f) {
+      if (inherits(f, "formula")) environment(f) <- globalenv()
+      f
+    }),
+    rule = selected$rule,
+    predict = if (is.function(selected$predict)) {
+      slim_closure(selected$predict)
+    }
+  )
+
+  if (!is.null(selected$parts)) {
+    out$parts <- lapply(selected$parts, slim_selection)
+  }
+
+  out
+}
+
+## 6.6 slim_closure() ----
+
+#' A Function With Only the Variables It Reads in Its Enclosure
+#'
+#' Walks the enclosing call frames up to the environment the
+#' framework was sourced into (or a top-level one) and copies the
+#' names the body uses into a fresh enclosure whose parent is
+#' that environment, so framework helpers still resolve. A copied
+#' function is slimmed the same way. Everything else in those
+#' frames (training data, other fits) is left behind.
+#'
+#' @param fn A function.
+#' @param depth Integer. How deep to slim nested functions.
+#' @return The function with its new enclosure.
+#'
+#' @example # Example usage of the function
+#' # f <- slim_closure(selected$predict)
+slim_closure <- function(fn, depth = 3L) {
+  env <- environment(fn)
+
+  if (is.null(env) || is.primitive(fn)) {
+    return(fn)
+  }
+
+  framework <- environment(slim_closure)
+  is_base <- function(e) {
+    identical(e, framework) || identical(e, topenv(e)) ||
+      identical(e, emptyenv())
+  }
+
+  if (is_base(env)) {
+    return(fn)
+  }
+
+  wanted <- setdiff(all.names(body(fn)), names(formals(fn)))
+  copied <- list()
+  frame <- env
+
+  while (!is_base(frame)) {
+    found <- setdiff(intersect(wanted, ls(frame, all.names = TRUE)),
+                     names(copied))
+
+    for (name in found) {
+      value <- get(name, envir = frame, inherits = FALSE)
+
+      if (is.function(value) && depth > 0) {
+        value <- slim_closure(value, depth - 1L)
+      }
+
+      copied[name] <- list(value)
+    }
+
+    frame <- parent.env(frame)
+  }
+
+  environment(fn) <- list2env(copied, parent = frame)
+  fn
 }
 
 # End of script ----

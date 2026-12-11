@@ -17,7 +17,8 @@
 # notes:
 #   - The predict step of run_experiment(), after fitting. It
 #     reads stored coefficients, so it needs no refit, and can be
-#     rerun alone: run_experiment(config, fit = FALSE).
+#     rerun alone: run_experiment(config, fit = FALSE,
+#     predict = TRUE).
 #   - Ports v2's own prediction rule, the same for every taxon
 #     (docs/prediction_design.md section 2.2):
 #       1. climate per cell from the climate stage, back-
@@ -399,12 +400,14 @@ check_spatial_spec <- function(
     problem("`combine` must be \"mixture\" or \"mammal_hurdle\".")
   }
 
+  # predict_region() reads all three tables: abundance for the
+  # pAspen slope, and its saved object when an engine made them
   if (combine == "mammal_hurdle" &&
-        !all(c("presence", "total") %in%
+        !all(c("presence", "total", "abundance") %in%
                names(spatial$habitat_stages))) {
     problem(
       "the mammal hurdle needs `habitat_stages` naming its ",
-      "presence and total stages."
+      "presence, total and abundance stages."
     )
   }
 
@@ -631,11 +634,16 @@ sample_cells_for_draws <- function(cells, n, seed = 20261027L) {
   groups <- split(seq_len(nrow(cells)), band)
   share <- ceiling(n / length(groups))
 
-  old <- if (exists(".Random.seed", envir = globalenv())) {
-    get(".Random.seed", envir = globalenv())
-  }
-  on.exit(if (!is.null(old)) {
+  # Leave the session's random state as it was: restored if it
+  # had one, removed if it had none
+  had_seed <- exists(".Random.seed", envir = globalenv(),
+                     inherits = FALSE)
+  old <- if (had_seed) get(".Random.seed", envir = globalenv())
+  on.exit(if (had_seed) {
     assign(".Random.seed", old, envir = globalenv())
+  } else if (exists(".Random.seed", envir = globalenv(),
+                    inherits = FALSE)) {
+    rm(".Random.seed", envir = globalenv())
   })
   set.seed(seed)
 
@@ -718,12 +726,11 @@ spatial_jobs <- function(config) {
                         names(spec$regions))
     fitted <- unique(unlist(lapply(stores, function(dir) {
       rows <- read_store_coefficients(dir)
+      known <- if (!is.null(rows)) unique(as.character(rows$species))
       models <- file.path(dir, "_models")
       c(
-        if (!is.null(rows)) unique(as.character(rows$species)),
-        if (dir.exists(models)) {
-          list.files(models)
-        }
+        known,
+        if (dir.exists(models)) model_species(models, known)
       )
     })))
 
@@ -953,7 +960,9 @@ member_draws <- function(member, config) {
         climate[climate$boot == b, c("term", "estimate")]
       },
       regions = lapply(regions, one_region),
-      models = models
+      models = models,
+      # For engine paths, which read the member's own spec
+      member = member
     )
   })
 
@@ -1000,7 +1009,10 @@ split_stages <- function(rows, stages) {
 #' pAspen slopes on their link scales (stored as plogis and exp),
 #' and the climate coefficients, which are the same model in
 #' both seasons, term by term. A species in one season keeps that
-#' season. Draws present in only one season are dropped.
+#' season. Draws present in only one season are dropped. Saved
+#' fitted objects cannot be averaged as tables, so each season's
+#' set is kept in `seasons`; the engine paths predict each and
+#' average them (season_sets()).
 #'
 #' @param seasons A list of member_draws() results.
 #' @return One member_draws()-shaped list.
@@ -1085,11 +1097,58 @@ pool_seasons <- function(seasons) {
         stringsAsFactors = FALSE
       ),
       regions = out_regions,
-      models = list()
+      models = list(),
+      seasons = sets
     )
   })
 
   stats::setNames(pooled, boots)
+}
+
+## 5.9 season_sets() ----
+
+#' The Per-Season Sets Behind One Draw
+#'
+#' @param set A coefficient set, pooled or not.
+#' @return A list of sets: the seasons pool_seasons() averaged,
+#'   or the set itself.
+#'
+#' @example # Example usage of the function
+#' # season_sets(pooled[["1"]])
+season_sets <- function(set) {
+  set$seasons %||% list(set)
+}
+
+## 5.10 model_species() ----
+
+#' The Species Behind a Store's Saved-Model Folders
+#'
+#' Folders are named with safe_name(), which can change a name.
+#' Each folder's `species.txt` gives the real name; a folder
+#' without one (saved before it was written) is matched to a
+#' stored species with the same safe name, or else keeps its
+#' folder name.
+#'
+#' @param models_dir Character. A store's `_models` folder.
+#' @param known Character. The species with stored coefficients.
+#' @return A character vector of species names.
+#'
+#' @example # Example usage of the function
+#' # model_species("2_pipeline/exp/bird/north/_models", "AMRO")
+model_species <- function(models_dir, known = NULL) {
+  folders <- list.dirs(models_dir, full.names = FALSE,
+                       recursive = FALSE)
+
+  vapply(folders, function(folder) {
+    name_file <- file.path(models_dir, folder, "species.txt")
+
+    if (file.exists(name_file)) {
+      return(readLines(name_file, n = 1L, warn = FALSE))
+    }
+
+    match <- known[safe_name(known) == folder]
+    if (length(match) > 0) match[1] else folder
+  }, character(1), USE.NAMES = FALSE)
 }
 
 # 6. One draw ----
@@ -1193,11 +1252,15 @@ predict_climate <- function(set, member, ctx, spatial) {
   value <- if (!is.null(set$climate) && nrow(set$climate) > 0) {
     inv(predict_from_coefficients(set$climate, ctx$cells, "link"))
   } else {
+    # Pooled seasons: averaged on the link scale, as
+    # pool_seasons() averages climate coefficients
     stage <- spatial$climate_stage %||% "climate"
-    fit <- read_saved_stage(set, stage)
     stage_def <- Filter(function(s) identical(s$name, stage),
                         member$spec$stages)[[1]]
-    link <- fit$predict(ctx$cells, "link")
+    links <- lapply(season_sets(set), function(one) {
+      read_saved_stage(one, stage)$predict(ctx$cells, "link")
+    })
+    link <- Reduce(`+`, links) / length(links)
     switch(
       stage_def$carry_scale %||% "response",
       response = stats::plogis(link),
@@ -1269,23 +1332,7 @@ predict_region <- function(set, region, climate, ctx, job, member,
   combine <- spatial$combine %||% "mixture"
 
   if (is.null(table)) {
-    has_model <- !is.null(set$models[[region]]) &&
-      file.exists(file.path(
-        set$models[[region]],
-        paste0(set$boot, "__", habitat_stage_name(member$spec),
-               ".rds")
-      ))
-
-    if (!has_model) {
-      return(NULL)
-    }
-
-    if (combine != "mixture") {
-      stop("Engines without coefficients are mapped only with ",
-           "`combine = \"mixture\"`.", call. = FALSE)
-    }
-
-    return(predict_region_engine(
+    return(predict_region_seasons(
       set, region, climate, ctx, job, member, config, map
     ))
   }
@@ -1319,6 +1366,28 @@ predict_region <- function(set, region, climate, ctx, job, member,
   presence <- table$presence
   total <- table$total
   abundance <- table$abundance
+
+  # An engine's hurdle tables are its predictions at Climate = 0
+  # and pAspen = 0, with no slopes to apply; it is mapped cell by
+  # cell from its saved object instead
+  if (!term %in% names(presence)) {
+    value <- predict_region_seasons(
+      set, region, climate, ctx, job, member, config, map
+    )
+
+    if (is.null(value)) {
+      stop(
+        "The ", region, " hurdle tables have no `", term, "` ",
+        "slope (an engine without coefficients made them) and ",
+        "no saved fitted object was found. Fit with prediction ",
+        "enabled, so the object is saved.",
+        call. = FALSE
+      )
+    }
+
+    return(value)
+  }
+
   pa_v <- class_values(map, lc$classes, presence, fixed = FALSE)
   ta_v <- class_values(map, lc$classes, total, fixed = FALSE)
   beta <- stats::qlogis(presence[[term]])
@@ -1381,7 +1450,10 @@ habitat_stage_name <- function(spec) {
 #' in it, the region's prediction-matrix row for that type, at
 #' the cell's climate and pAspen, with the stage's held values
 #' (Protocol, effort), as predict_grid() holds them. Only the
-#' (cell, type) pairs with cover are predicted.
+#' (cell, type) pairs with cover are predicted. For the mammal
+#' hurdle, both saved halves are predicted and multiplied:
+#' presence on the logit link times abundance on the log link
+#' (the hurdle's binomial and Gamma(log) halves).
 #'
 #' @param set,region,climate,ctx,job,member,config As
 #'   predict_region().
@@ -1423,7 +1495,24 @@ predict_region_engine <- function(set, region, climate, ctx, job,
     types[[one]] <- constants[[one]]
   }
 
-  formulas <- fit$formulas %||% list(fit$formula)
+  hurdle <- (job$spatial$combine %||% "mixture") == "mammal_hurdle"
+
+  if (hurdle && !all(c("presence", "abundance") %in%
+                       names(fit$parts))) {
+    stop("The saved ", stage_name, " object has no presence and ",
+         "abundance parts to map the hurdle from.", call. = FALSE)
+  }
+
+  predictors <- if (hurdle) {
+    list(presence = fit$parts$presence$predict,
+         abundance = fit$parts$abundance$predict)
+  } else {
+    list(habitat = fit$predict)
+  }
+  holders <- if (hurdle) fit$parts else list(fit)
+  formulas <- unlist(lapply(holders, function(one) {
+    one$formulas %||% list(one$formula)
+  }), recursive = FALSE)
   needed <- unique(unlist(lapply(
     Filter(function(f) !is.null(f) && !identical(f, NA_character_),
            formulas),
@@ -1445,7 +1534,7 @@ predict_region_engine <- function(set, region, climate, ctx, job,
 
   # Step 3: Predict each used type at the cells with cover in a
   # class that reads it, in chunks
-  eta <- numeric(length(lc$row))
+  eta <- lapply(predictors, function(f) numeric(length(lc$row)))
   counts <- numeric(length(lc$row))
   chunk <- config$prediction$chunk_cells
 
@@ -1468,15 +1557,27 @@ predict_region_engine <- function(set, region, climate, ctx, job,
         newdata[[aspen_column]] <- ctx$cells$pAspen[cell]
       }
 
-      eta[idx] <- eta[idx] + as.numeric(fit$predict(newdata, "link"))
+      for (part in names(predictors)) {
+        eta[[part]][idx] <- eta[[part]][idx] +
+          as.numeric(predictors[[part]](newdata, "link"))
+      }
       counts[idx] <- counts[idx] + 1
     }
   }
 
-  eta[counts == 0] <- NA_real_
-  eta <- eta / pmax(counts, 1)
+  eta <- lapply(eta, function(x) {
+    x[counts == 0] <- NA_real_
+    x / pmax(counts, 1)
+  })
 
-  mix_classes(lc, inverse_link(job$spatial$link)(eta))
+  value <- if (hurdle) {
+    inverse_link("logit")(eta$presence) *
+      inverse_link("log")(eta$abundance)
+  } else {
+    inverse_link(job$spatial$link)(eta$habitat)
+  }
+
+  mix_classes(lc, value)
 }
 
 ## 6.9 combine_regions() ----
@@ -1624,6 +1725,50 @@ species_final_cap <- function(spatial, species) {
   if (species %in% names(caps)) caps[[species]] else caps[["default"]]
 }
 
+## 6.12 predict_region_seasons() ----
+
+#' One Region From Saved Fitted Objects, Seasons Averaged
+#'
+#' Each season with a saved habitat object for the region is
+#' predicted with predict_region_engine() and the predictions
+#' averaged on the response scale, as v2 averages its seasons'
+#' response-scale tables.
+#'
+#' @param set,region,climate,ctx,job,member,config As
+#'   predict_region().
+#' @param map The class map rows for the region.
+#' @return Numeric, one per output cell, or NULL when no season
+#'   has a saved object for the region.
+#'
+#' @example # Example usage of the function
+#' # predict_region_seasons(set, "north", clim, ctx, job, member,
+#' #                        config, map)
+predict_region_seasons <- function(set, region, climate, ctx, job,
+                                   member, config, map) {
+  values <- lapply(season_sets(set), function(one) {
+    one_member <- one$member %||% member
+    saved <- file.path(
+      one$models[[region]] %||% "",
+      paste0(one$boot, "__", habitat_stage_name(one_member$spec),
+             ".rds")
+    )
+
+    if (is.null(one$models[[region]]) || !file.exists(saved)) {
+      return(NULL)
+    }
+
+    predict_region_engine(one, region, climate, ctx, job,
+                          one_member, config, map)
+  })
+  values <- Filter(Negate(is.null), values)
+
+  if (length(values) == 0) {
+    return(NULL)
+  }
+
+  Reduce(`+`, values) / length(values)
+}
+
 # 7. Draw selection ----
 
 ## 7.1 select_median_draw() ----
@@ -1697,6 +1842,10 @@ select_median_draw <- function(sets, job, member, config, full,
 #' # predict_species_spatial(jobs[[1]], config)
 predict_species_spatial <- function(job, config) {
   settings <- config$prediction
+
+  # A failure below must not leave an earlier run's map behind
+  clear_species_outputs(job, config)
+
   grid <- load_spatial_grid(settings$grid_dir)
 
   # Step 1: The coefficient sets, seasons pooled
@@ -1958,6 +2107,43 @@ summarise_prediction <- function(job, scenario, out, maps, per_draw,
       )
     }))
   }))
+}
+
+## 9.3 clear_species_outputs() ----
+
+#' Remove a Species' Earlier Prediction Outputs
+#'
+#' Its RDS, rasters and quick-looks for every configured
+#' scenario, so a run that fails leaves nothing that map
+#' comparison could read as current.
+#'
+#' @param job From spatial_jobs().
+#' @param config An experiment_config().
+#' @return The removed paths, invisibly.
+#'
+#' @example # Example usage of the function
+#' # clear_species_outputs(jobs[[1]], config)
+clear_species_outputs <- function(job, config) {
+  stem <- safe_name(job$species)
+  stems <- paste0(stem, "__", config$prediction$scenarios)
+  map_dir <- file.path(config$out_dir, "maps", job$label)
+  pattern <- paste0(
+    "^(", paste(gsub(".", "\\.", stems, fixed = TRUE),
+                collapse = "|"),
+    ")__.+\\.(tif|png)$"
+  )
+
+  paths <- c(
+    file.path(config$pipeline_dir, "predictions", job$label,
+              paste0(stems, ".rds")),
+    list.files(map_dir, pattern, full.names = TRUE),
+    list.files(file.path(map_dir, "png"), pattern,
+               full.names = TRUE)
+  )
+  paths <- paths[file.exists(paths)]
+  unlink(paths)
+
+  invisible(paths)
 }
 
 # 10. run_spatial_predictions() ----
