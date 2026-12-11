@@ -53,6 +53,10 @@
 #'   session; more start background R sessions.
 #' @param unit_predictions Character. "none", "oob" or "all"; see
 #'   result_store().
+#' @param save_models Logical. Save each stage's fitted object
+#'   when it has no coefficients (an engine such as xgboost), so
+#'   the predict step can map it; see predict_spatial.R. Stores
+#'   are unchanged either way.
 #' @param verbose Logical. Report progress.
 #' @return A data frame, one row per spec, species, region and
 #'   draw, recording what happened.
@@ -72,6 +76,7 @@ run_specs <- function(
   boot_seed = NULL,
   workers = 1L,
   unit_predictions = c("none", "oob", "all"),
+  save_models = FALSE,
   verbose = TRUE
 ) {
   unit_predictions <- match.arg(unit_predictions)
@@ -89,9 +94,17 @@ run_specs <- function(
       run_dir = file.path(pipeline_dir, key), species = species,
       regions = regions, iterations = iterations,
       stage_models = stage_models, metrics = metrics,
-      boot_seed = boot_seed, unit_predictions = unit_predictions
+      boot_seed = boot_seed, unit_predictions = unit_predictions,
+      save_models = save_models
     )
   })
+
+  # Fitted objects from an earlier fit would not match the new
+  # stores, so they go whether or not this fit saves any
+  for (p in prepared) {
+    unlink(file.path(p$run_dir, names(p$regions), "_models"),
+           recursive = TRUE)
+  }
 
   # Step 2: One job per spec and species
   jobs <- unlist(lapply(prepared, function(p) {
@@ -159,6 +172,7 @@ run_spec <- function(spec, data_dir, run_dir, ...) {
 #' @param species,regions,iterations,stage_models,metrics,boot_seed
 #'   As in run_specs().
 #' @param unit_predictions Character.
+#' @param save_models Logical. See run_specs().
 #' @return A list: the spec, its regions (each with its data,
 #'   grid and species), the province-wide data, the species to
 #'   fit, and the run settings a worker needs.
@@ -168,7 +182,7 @@ run_spec <- function(spec, data_dir, run_dir, ...) {
 prepare_spec <- function(
   spec, key, data_dir, run_dir, species = NULL, regions = NULL,
   iterations = 1:100, stage_models = NULL, metrics = NULL,
-  boot_seed = NULL, unit_predictions = "none"
+  boot_seed = NULL, unit_predictions = "none", save_models = FALSE
 ) {
   # Before any read, so covariates follow the replacement sets
   spec <- apply_stage_models(spec, stage_models)
@@ -235,7 +249,8 @@ prepare_spec <- function(
     iterations = iterations,
     base_seed = base_seed,
     metrics = metrics,
-    unit_predictions = unit_predictions
+    unit_predictions = unit_predictions,
+    save_models = isTRUE(save_models)
   )
 }
 
@@ -743,7 +758,12 @@ fit_species <- function(species, p) {
         store = shard, species = species, region = region$name,
         boot = boot, grid = region$grid, metrics = p$metrics,
         fixed = fixed,
-        validation_frame = province$frame
+        validation_frame = province$frame,
+        # In the final store's folder: shards are deleted
+        models_dir = if (isTRUE(p$save_models)) {
+          file.path(p$run_dir, region$name, "_models",
+                    safe_name(species))
+        }
       )
     })
 
@@ -1071,6 +1091,9 @@ carry_values <- function(selected, data, stage) {
 #'   already fitted at province scope, or NULL.
 #' @param validation_frame The province-wide frame, or NULL;
 #'   passed to the spec's `validate` function.
+#' @param models_dir Character or NULL. Where to save the fitted
+#'   object of each stage without coefficients, as
+#'   `<boot>__<stage>.rds`; NULL saves nothing.
 #' @return A one-row data frame recording the outcome.
 #'
 #' @example # Example usage of the function
@@ -1078,7 +1101,7 @@ carry_values <- function(selected, data, stage) {
 #' #              NULL)
 run_one_draw <- function(
   spec, frame, draw, store, species, region, boot, grid,
-  metrics, fixed = NULL, validation_frame = NULL
+  metrics, fixed = NULL, validation_frame = NULL, models_dir = NULL
 ) {
   outcome <- function(status, note = NA_character_) {
     data.frame(
@@ -1103,6 +1126,7 @@ run_one_draw <- function(
     carried <- NULL
     last <- NULL
     stage_coefficients <- list()
+    stage_selected <- list()
 
     for (stage in spec$stages) {
       # Carried stage as a column (v2's `Climate` term)
@@ -1144,10 +1168,12 @@ run_one_draw <- function(
         stage_coefficients[[stage$name]] <- selected$coefficients
       }
 
+      stage_selected[[stage$name]] <- selected
       last <- list(selected = selected, stage = stage)
     }
 
     last$stage_coefficients <- stage_coefficients
+    last$stage_selected <- stage_selected
     last$frame <- frame
 
     last
@@ -1183,6 +1209,21 @@ run_one_draw <- function(
       result$stage_coefficients[[stage_name]],
       stage = stage_name
     )
+  }
+
+  # A stage the stores cannot carry as coefficients keeps its
+  # fitted object, for the predict step. That includes an engine's
+  # hurdle: its grid tables have no Climate or pAspen slopes, so
+  # it is mapped cell by cell from the object.
+  if (!is.null(models_dir)) {
+    for (stage_name in names(result$stage_selected)) {
+      selected <- result$stage_selected[[stage_name]]
+
+      if (is.null(selected$coefficients)) {
+        save_stage_model(selected, models_dir, species, boot,
+                         stage_name)
+      }
+    }
   }
 
   in_bag <- frame$survey_unit_id %in% draw
@@ -1362,6 +1403,142 @@ run_meta <- function(p, region) {
 #' # safe_name("Black Bear") # "Black_Bear"
 safe_name <- function(x) {
   gsub("[^A-Za-z0-9._-]", "_", x)
+}
+
+## 6.4 save_stage_model() ----
+
+#' Save the Part of a Fitted Stage That Prediction Needs
+#'
+#' Keeps the formulas and the predictor (and each hurdle part's),
+#' with the predictor's enclosure cut down to the objects it
+#' reads, so the training frame and the other candidates are not
+#' written. The folder also records the species' own name, which
+#' safe_name() may have changed.
+#'
+#' @param selected A selection result.
+#' @param models_dir Character. The species' model folder.
+#' @param species Character. The species' own name.
+#' @param boot Integer.
+#' @param stage_name Character.
+#' @param warn_mb Numeric. Warn when the file is larger.
+#' @return The file path, invisibly.
+#'
+#' @example # Example usage of the function
+#' # save_stage_model(selected, dir, "AMRO", 1, "habitat")
+save_stage_model <- function(selected, models_dir, species, boot,
+                             stage_name, warn_mb = 25) {
+  dir.create(models_dir, recursive = TRUE, showWarnings = FALSE)
+  name_file <- file.path(models_dir, "species.txt")
+
+  if (!file.exists(name_file)) {
+    writeLines(species, name_file)
+  }
+
+  path <- file.path(models_dir,
+                    paste0(boot, "__", stage_name, ".rds"))
+  saveRDS(slim_selection(selected), path)
+
+  size_mb <- file.size(path) / 1024^2
+
+  if (isTRUE(size_mb > warn_mb)) {
+    warning(
+      "The saved ", stage_name, " object for ", species, ", draw ",
+      boot, ", is ", round(size_mb, 1), " MB; its predictor may ",
+      "still hold the training data.", call. = FALSE
+    )
+  }
+
+  invisible(path)
+}
+
+## 6.5 slim_selection() ----
+
+#' A Selection Result Cut Down to What Prediction Reads
+#'
+#' @param selected A selection result.
+#' @return A list of `formula`, `formulas`, `rule`, `predict`
+#'   and, for a hurdle, `parts` in the same shape.
+#'
+#' @example # Example usage of the function
+#' # slim_selection(selected)
+slim_selection <- function(selected) {
+  out <- list(
+    formula = selected$formula,
+    # A formula's environment can hold the frame it was built in
+    formulas = lapply(selected$formulas, function(f) {
+      if (inherits(f, "formula")) environment(f) <- globalenv()
+      f
+    }),
+    rule = selected$rule,
+    predict = if (is.function(selected$predict)) {
+      slim_closure(selected$predict)
+    }
+  )
+
+  if (!is.null(selected$parts)) {
+    out$parts <- lapply(selected$parts, slim_selection)
+  }
+
+  out
+}
+
+## 6.6 slim_closure() ----
+
+#' A Function With Only the Variables It Reads in Its Enclosure
+#'
+#' Walks the enclosing call frames up to the environment the
+#' framework was sourced into (or a top-level one) and copies the
+#' names the body uses into a fresh enclosure whose parent is
+#' that environment, so framework helpers still resolve. A copied
+#' function is slimmed the same way. Everything else in those
+#' frames (training data, other fits) is left behind.
+#'
+#' @param fn A function.
+#' @param depth Integer. How deep to slim nested functions.
+#' @return The function with its new enclosure.
+#'
+#' @example # Example usage of the function
+#' # f <- slim_closure(selected$predict)
+slim_closure <- function(fn, depth = 3L) {
+  env <- environment(fn)
+
+  if (is.null(env) || is.primitive(fn)) {
+    return(fn)
+  }
+
+  framework <- environment(slim_closure)
+  is_base <- function(e) {
+    identical(e, framework) || identical(e, topenv(e)) ||
+      identical(e, emptyenv())
+  }
+
+  if (is_base(env)) {
+    return(fn)
+  }
+
+  wanted <- setdiff(all.names(body(fn)), names(formals(fn)))
+  copied <- list()
+  frame <- env
+
+  while (!is_base(frame)) {
+    found <- setdiff(intersect(wanted, ls(frame, all.names = TRUE)),
+                     names(copied))
+
+    for (name in found) {
+      value <- get(name, envir = frame, inherits = FALSE)
+
+      if (is.function(value) && depth > 0) {
+        value <- slim_closure(value, depth - 1L)
+      }
+
+      copied[name] <- list(value)
+    }
+
+    frame <- parent.env(frame)
+  }
+
+  environment(fn) <- list2env(copied, parent = frame)
+  fn
 }
 
 # End of script ----

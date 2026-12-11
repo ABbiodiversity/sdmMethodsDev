@@ -187,7 +187,7 @@ be carried into a later stage, and be projected onto the grid.
 ### The data is described, not assumed
 
 `0_data/test_dataset/lookup/dataset_manifest.csv`, written by
-`_setup/07`, names each taxon's response, offset and grid files, its
+`_setup/03`, names each taxon's response, offset and grid files, its
 key in `covariates.csv`, and its stored draws. The species queue and
 factor levels are one table each for every taxon. The harness reads
 file locations from the manifest and nowhere else, so a new taxon is
@@ -278,7 +278,7 @@ makes a GLM run and a BRT run comparable.
 projected onto the grid: the averaged or combined one where a rule
 combines candidates, not the best single candidate. Every taxon has a
 grid; the bird grids are v2's coefficient translation matrix rebuilt
-in covariate space by `_setup/07`. Coefficients cannot compare a GLM to
+in covariate space by `_setup/03`. Coefficients cannot compare a GLM to
 a boosted tree — a tree has no `Peatland` coefficient — but every engine
 can predict onto the 43 rows of the vegetation prediction matrix or the
 16 of the soil matrix. Comparing there keeps the comparison on the
@@ -379,7 +379,7 @@ would invalidate the comparison.
 New covariates — topography, canopy height and cover — enter through a
 new `1_code/_setup/` script that extends `covariates.csv` and the
 catalogue, with a dataset version bump, so the frozen dataset stays the
-single source of truth and `02_validate_test_dataset.R` keeps covering
+single source of truth and `04_validate_test_dataset.R` keeps covering
 everything.
 
 ### Covariates the dataset does not hold
@@ -539,7 +539,7 @@ It sits on a regularization axis. A Bayesian framework comparison needs
 5a. **Built (2026-10-03).** The plug-in method layer
    (`1_code/methods/`, the registry, `validate_spec()`,
    `check_engine()`); the dataset manifest and harmonized lookups
-   (`_setup/07`); parallel species with byte-identical shards;
+   (`_setup/03`); parallel species with byte-identical shards;
    metrics and grids from each stage's final model, and grids for
    every taxon; `experiment_config()` and `run_experiment()`; the
    experiment template and `compare_experiments()`; contract tests.

@@ -1400,8 +1400,8 @@ if (file.exists(bird_data_file)) {
 }
 
 ## 3.6.4 Harmonized lookups ----
-# _setup/07's outputs against the files checked above, so a
-# lookup left stale by a rebuild of 01 or 04 fails
+# _setup/03's outputs against the files checked above, so a
+# lookup left stale by a rebuild of 01 or 02 fails
 lookup_dir <- file.path(data_dir, "lookup")
 harmonized <- c(
   "species_queue.csv", "factor_levels.csv", "dataset_manifest.csv",
@@ -1414,7 +1414,7 @@ note(
   "lookups", "harmonized lookups written", all(present),
   if (all(present)) "" else paste0(
     "missing ", paste(harmonized[!present], collapse = ", "),
-    "; run 07_harmonize_lookups.R"
+    "; run 03_harmonize_lookups.R"
   )
 )
 

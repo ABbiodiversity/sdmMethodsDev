@@ -34,12 +34,25 @@ comparison.
 | Step | Script | Writes, in `3_output/exp_000_parity_v2/` |
 | --- | --- | --- |
 | compare | `01_compare_to_v2.R` | `tables/parity_terms.csv`, `tables/parity_summary.csv` |
+| predictions | `04_compare_predictions.R` | `tables/prediction_parity.csv`, `prediction_parity_summary.csv`; the v2 published-coefficient maps in `2_pipeline/exp_000_parity_v2/v2_published/` |
+| map_compare_v2 | `05_compare_maps_to_v2.R` | `tables/map_comparison_v2.csv`, `map_comparison_v2_zonal.csv`, `map_comparison_v2_summary.csv`; `figures/map_compare_v2/` |
 | plot | `02_plot_parity.R` | `figures/parity_<taxon>.png`, `parity_mean.png`, `parity_bell.png` |
 | report | `03_build_report.R` | `report.md` |
 
 `utils/parity_targets.R` holds the targets the compare step reads.
+`utils/v2_published_map.R` holds `published_set()` and the writer of
+the v2 maps, shared by steps 04 and 05.
+
+Step 05 is the cell-by-cell map comparison every experiment makes
+against exp_000 (`harness/map_compare.R`, `map_plots.R`), with v2 as
+the baseline: MD, MAD and its quantity and allocation components
+(by north/south/blend band and Natural Region), Pearson r and the
+slope, zonal contributions, and the difference histogram, map and
+scatter. "v2" is the map of v2's published coefficients through the
+predict step, not v2's own map files, which this repository does
+not hold.
 `v2_self_agreement.R` is not part of `run.R`: run it once, after
-`_setup/03` and `_setup/06`, to write
+`_setup/05` and `_setup/07`, to write
 `tables/v2_self_agreement.csv` and `v2_self_agreement_summary.csv`.
 
 ## Inputs and outputs
@@ -73,7 +86,7 @@ If this table and the specs disagree, the specs are right.
 
 ## The v2 reference
 
-`v2_results.csv` is built by `_setup/06` from ABMIexploreR's published
+`v2_results.csv` is built by `_setup/07` from ABMIexploreR's published
 coefficients (`data/species-coefs.RData`), pinned to commit `848eeed`.
 On 2026-10-02 it matched the retired by-hand build from the network
 drives to about 1e-15 on every shared species and term. Gaps:
@@ -107,7 +120,7 @@ In `utils/parity_targets.R`. **Proposals until agreed.**
 
 They are set from how closely two v2 runs agree with each other
 (`v2_self_agreement.R`: the bryophyte climate stage, ABMIexploreR's
-run against `_setup/03`'s rerun). Measured against v2's `COEFS.RData`:
+run against `_setup/05`'s rerun). Measured against v2's `COEFS.RData`:
 
 | Measure | v2 against itself |
 | --- | --- |
@@ -150,7 +163,7 @@ trial (2026-10-06) and are not gated.
    and record. That run is days of compute.
 3. **Get references that can be matched exactly.** The published
    lichen, mite and vascular plant models were fitted on draws v2 did
-   not keep. Re-running v2 on the stored draws, as `_setup/03` did for
+   not keep. Re-running v2 on the stored draws, as `_setup/05` did for
    bryophytes, would make those gates numerical.
 
 ## See also

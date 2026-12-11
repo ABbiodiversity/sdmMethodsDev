@@ -53,11 +53,14 @@ load_harness <- function(
     "selection.R",
     "eval_metrics.R",
     "predict_grid.R",
+    "predict_spatial.R",
     "result.R",
     "run_record.R",
     "run_model.R",
     "summarise.R",
     "compare.R",
+    "map_compare.R",
+    "map_plots.R",
     "experiment.R",
     "new_experiment.R"
   )

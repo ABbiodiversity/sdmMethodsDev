@@ -47,7 +47,7 @@ bird_spec <- function() {
     regions = list(
       north = list(
         filter = ~ useNorth == 1,
-        # One row per habitat type, rebuilt by _setup/07 from
+        # One row per habitat type, rebuilt by _setup/03 from
         # v2's coefficient translation matrix
         grid = "bird_north",
         term_block = "veg",
@@ -57,7 +57,7 @@ bird_spec <- function() {
       ),
       south = list(
         filter = ~ useSouth == 1,
-        # One row per habitat type, rebuilt by _setup/07 from
+        # One row per habitat type, rebuilt by _setup/03 from
         # v2's coefficient translation matrix
         grid = "bird_south",
         term_block = "soil",
@@ -143,6 +143,10 @@ bird_spec <- function() {
         )
       )
     ),
+
+    # How the model is mapped onto the prediction grid, as v2's
+    # 09.Predict.R maps it (spatial.R)
+    spatial = bird_spatial(),
 
     notes = paste0(
       "QPAD offset inside the formula. The landcover groups' ",

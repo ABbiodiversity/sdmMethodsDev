@@ -45,8 +45,8 @@ This R&D repository is designed to streamline model R&D accross all taxa. It is 
 sdmMethodsDev/
 ├── 0_data/                 # gitignored except v2_scripts/ and *.R
 │   ├── test_dataset/       # _setup/ output; runs read the published copy
-│   ├── v2_results/         # the v2 parity reference, from _setup/06
-│   ├── external/           # downloaded sources (ABMIexploreR), from _setup/06
+│   ├── v2_results/         # the v2 parity reference, from _setup/07
+│   ├── external/           # downloaded sources (ABMIexploreR), from _setup/07
 │   ├── covariates/         # reserved; empty
 │   └── v2_scripts/         # v2 scripts as received by toxon leads; reference only
 ├── 1_code/
