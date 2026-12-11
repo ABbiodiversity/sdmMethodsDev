@@ -76,7 +76,8 @@ not hold.
 | --- | --- |
 | `tables/parity_terms.csv` | Term by term: `coefficient_summary.csv` joined to the v2 reference. Adds `ref_region`, `ref_part`, the v2 summary (`v2_median`, `v2_p10`, `v2_p90`, `v2_n`), `comparison` (`median`, or `iteration 1` where v2 fits once), `reachable`, `in_band`, `absolute_difference` and `standardized_difference` (gap ÷ half this run's band). Gitignored |
 | `tables/parity_summary.csv` | The gate: one row per taxon × region × stage, with in-band rates, gaps, `median_band_ratio`, `median_spearman` (not gated), `min_draws`, `verdict` and `indicative_verdict` |
-| `figures/` | Each term's run and v2 median and band relative to v2; the per-taxon mean; v2 and the run as distributions |
+| `figures/parity_by_species/<taxon>/<species>.png` | One per species: each term's run and v2 median and band relative to v2, with the species' in-band share and mean difference in the subtitle |
+| `figures/parity_summary/` | `parity_mean.png`, the per-taxon mean; `parity_bell.png`, v2 and the run as distributions |
 | `report.md` | Run kind and seed, what each spec reproduces of v2, parity by stage, model fit |
 
 ## What it covers

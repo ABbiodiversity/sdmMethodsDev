@@ -8,11 +8,18 @@
 #     own, out_dir/tables/parity_terms.csv
 # outputs:
 #   in out_dir/figures/:
-#     - parity_<taxon>.png, one per taxon
-#     - parity_mean.png, every taxon averaged, one facet each
-#     - parity_bell.png, v2 and the run as bell curves, one facet
-#       each
+#     - parity_by_species/<taxon>/<species>.png, one per species
+#       (with `species_figures`)
+#     - parity_summary/parity_mean.png, every taxon averaged, one
+#       facet each
+#     - parity_summary/parity_bell.png, v2 and the run as bell
+#       curves, one facet each
 # notes:
+#   - One figure per species, not one per taxon with a column per
+#     species, so a full run (hundreds of species per taxon) stays
+#     legible. Each species' subtitle gives its in-band share and
+#     mean absolute difference, to find the poor ones from the
+#     file listing's thumbnails or the summary figures.
 #   - Medians and 10-90% bars, not densities: v2 keeps only those
 #     three summaries of its draws.
 #   - Terms span 1e-144 to 1e2, so each is scaled to v2: 0 is v2's
@@ -41,8 +48,9 @@ out_dir <- if (exists("config")) {
 }
 
 terms_path <- file.path(out_dir, "tables", "parity_terms.csv")
-figures_dir <- file.path(out_dir, "figures")
-dir.create(figures_dir, recursive = TRUE, showWarnings = FALSE)
+species_dir <- file.path(out_dir, "figures", "parity_by_species")
+summary_dir <- file.path(out_dir, "figures", "parity_summary")
+dir.create(summary_dir, recursive = TRUE, showWarnings = FALSE)
 
 ## 1.3 Import data ----
 # From the comparison step when it ran; from its table otherwise
@@ -66,6 +74,12 @@ mean_facet <- "taxon"
 if (!mean_facet %in% c("taxon", "group")) {
   stop("mean_facet must be \"taxon\" or \"group\".", call. = FALSE)
 }
+
+## 1.5 Choose whether to draw every species ----
+# About a second a species; over the network on a full run that
+# is several minutes per hundred species. FALSE draws only the
+# summary figures.
+species_figures <- TRUE
 
 # 2. Put each term on v2's scale ----
 # Input: one row per taxon, region, stage, part, species and term,
@@ -137,26 +151,39 @@ plot_data[, `:=`(
   high = clamp(high)
 )]
 
-# 3. Plot ----
+# 3. Plot each species ----
+# One figure per species, in a folder per taxon. Input:
+# plot_data. Output: parity_by_species/<taxon>/<species>.png.
 
-#' Plot One Taxon's Parity Against v2
+#' Plot One Species' Parity Against v2
 #'
 #' Draws each term's median and 10-90% band for v2 and the run,
-#' in v2 units, faceted by panel and species.
+#' in v2 units, one facet row per stage and region.
 #'
-#' @param data data.table. plot_data rows for one taxon.
+#' @param data data.table. plot_data rows for one species.
 #' @param dropped Integer. Terms left out, for the caption.
-#' @param taxon Character. The taxon, for the title.
+#' @param taxon,species Character. For the title.
 #' @return A ggplot object.
 #'
 #' @example # Example usage of the function
-#' # plot_parity_taxon(plot_data[taxon == "lichen"], 0L, "lichen")
-plot_parity_taxon <- function(data, dropped, taxon) {
+#' # plot_parity_species(
+#' #   plot_data[species == "AMRO"], 0L, "bird", "AMRO"
+#' # )
+plot_parity_species <- function(data, dropped, taxon, species) {
   # Terms top to bottom in the order the table lists them
   data <- copy(data)
   data[, term := factor(term, levels = rev(unique(term)))]
 
   dodge <- position_dodge(width = 0.6)
+
+  # The species' headline, from the run's rows as the mean
+  # figure counts them
+  run <- data[source == "exp_000"]
+  headline <- sprintf(
+    "In band: %.0f%% of %d terms; mean |d| %.2f",
+    100 * mean(run$low <= 0 & run$high >= 0, na.rm = TRUE),
+    nrow(run), mean(abs(run$centre))
+  )
 
   ggplot(data, aes(y = term, colour = source)) +
     geom_vline(xintercept = 0, colour = "grey70") +
@@ -185,13 +212,15 @@ plot_parity_taxon <- function(data, dropped, taxon) {
     ) +
     scale_x_continuous(limits = c(-axis_limit, axis_limit)) +
     facet_grid(
-      panel ~ species,
+      panel ~ .,
       scales = "free_y", space = "free_y"
     ) +
     labs(
-      title = paste0("Parity against v2: ", taxon),
+      title = paste0("Parity against v2: ", species, " (", taxon,
+                     ")"),
       subtitle = paste(
-        "Median (point) and 10th-90th percentile (bar) of each",
+        headline,
+        "\nMedian (point) and 10th-90th percentile (bar) of each",
         "term, in v2 units:\n0 is v2's median; +/- 1 is half",
         "v2's band (the run's band where v2 fitted once).",
         "\nAn x marks a median beyond the axis, drawn at its edge."
@@ -211,29 +240,48 @@ plot_parity_taxon <- function(data, dropped, taxon) {
     )
 }
 
-## 3.1 Write one figure per taxon ----
+## 3.1 Write one figure per species ----
 # Height follows the number of rows, so habitat stages with a
 # hundred terms stay legible; capped at ggsave's 50-inch limit.
-for (one_taxon in sort(unique(plot_data$taxon))) {
-  taxon_data <- plot_data[taxon == one_taxon]
-  dropped <- nrow(parity_terms[taxon == one_taxon]) -
-    nrow(plottable[taxon == one_taxon])
+# File names keep letters, digits, dots, dashes and underscores.
+species_jobs <- unique(plot_data[, .(taxon, species)])
+setorder(species_jobs, taxon, species)
 
-  rows <- uniqueN(taxon_data[, .(panel, term)])
-  height <- min(49, 2 + rows * 0.14)
-  width <- 3 + 3 * uniqueN(taxon_data$species)
+if (!species_figures) {
+  species_jobs <- species_jobs[0]
+  cat("Species figures: skipped (species_figures = FALSE)\n")
+}
 
-  figure <- plot_parity_taxon(taxon_data, dropped, one_taxon)
+for (i in seq_len(nrow(species_jobs))) {
+  one_taxon <- species_jobs$taxon[i]
+  one_species <- species_jobs$species[i]
+  species_data <- plot_data[taxon == one_taxon &
+                              species == one_species]
+  dropped <- nrow(parity_terms[taxon == one_taxon &
+                                 species == one_species]) -
+    nrow(plottable[taxon == one_taxon & species == one_species])
+
+  rows <- uniqueN(species_data[, .(panel, term)])
+  height <- min(49, 2.2 + rows * 0.14)
+
+  taxon_dir <- file.path(species_dir, one_taxon)
+  dir.create(taxon_dir, recursive = TRUE, showWarnings = FALSE)
   out_file <- file.path(
-    figures_dir, paste0("parity_", one_taxon, ".png")
+    taxon_dir,
+    paste0(gsub("[^A-Za-z0-9._-]", "_", one_species), ".png")
   )
 
   ggsave(
-    out_file, figure,
-    width = width, height = height, dpi = 150, limitsize = FALSE
+    out_file,
+    plot_parity_species(species_data, dropped, one_taxon,
+                        one_species),
+    width = 6.5, height = height, dpi = 150, limitsize = FALSE
   )
+}
 
-  cat("Parity figure: ", out_file, "\n", sep = "")
+if (nrow(species_jobs) > 0) {
+  cat("Species figures: ", nrow(species_jobs), " in ", species_dir,
+      "/<taxon>/\n", sep = "")
 }
 
 # 4. Plot mean parity per taxon ----
@@ -328,7 +376,7 @@ plot_parity_mean <- function(data) {
     theme(legend.position = "top")
 }
 
-mean_file <- file.path(figures_dir, "parity_mean.png")
+mean_file <- file.path(summary_dir, "parity_mean.png")
 mean_rows <- max(mean_data[, uniqueN(panel), by = facet]$V1)
 mean_facets <- uniqueN(mean_data$facet)
 
@@ -504,7 +552,7 @@ plot_bell <- function(curves, rows, lines) {
     )
 }
 
-bell_file <- file.path(figures_dir, "parity_bell.png")
+bell_file <- file.path(summary_dir, "parity_bell.png")
 bell_depth <- max(bell_rows[, .N, by = facet]$N)
 bell_facets <- uniqueN(bell_rows$facet)
 
