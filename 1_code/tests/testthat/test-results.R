@@ -165,6 +165,85 @@ test_that("an experiment is compared with its baseline by key", {
   )
 })
 
+test_that("species only one experiment holds are named", {
+  root <- file.path(tempdir(), "compare_unmatched_test")
+  unlink(root, recursive = TRUE)
+  on.exit(unlink(root, recursive = TRUE))
+
+  write_summary <- function(dir, species) {
+    dir.create(file.path(dir, "tables"), recursive = TRUE)
+    data.table::fwrite(
+      data.frame(
+        taxon = "lichen", region = "north", season = NA, part = NA,
+        species = species, metric = "oob_auc", n = 100,
+        median = 0.7, p10 = 0.65, p90 = 0.75
+      ),
+      file.path(dir, "tables", "metric_summary.csv")
+    )
+  }
+
+  write_summary(file.path(root, "base"), c("sp1", "sp2", "sp3"))
+  write_summary(file.path(root, "cand"), c("sp1", "sp2", "sp4"))
+
+  expect_warning(
+    out <- compare_experiments(
+      file.path(root, "cand"), file.path(root, "base"),
+      write = FALSE
+    ),
+    "1 species only in the baseline: lichen/north: sp3"
+  )
+  expect_equal(sort(out$metrics$species), c("sp1", "sp2"))
+
+  warnings_seen <- character()
+  withCallingHandlers(
+    compare_experiments(
+      file.path(root, "cand"), file.path(root, "base"),
+      write = FALSE
+    ),
+    warning = function(w) {
+      warnings_seen <<- c(warnings_seen, conditionMessage(w))
+      invokeRestart("muffleWarning")
+    }
+  )
+  expect_match(warnings_seen, "only in the candidate: .*sp4")
+
+  # Matching sets raise no warning
+  expect_no_warning(compare_experiments(
+    file.path(root, "base"), file.path(root, "base"),
+    write = FALSE
+  ))
+})
+
+test_that("metrics only one experiment holds are named", {
+  root <- file.path(tempdir(), "compare_metric_test")
+  unlink(root, recursive = TRUE)
+  on.exit(unlink(root, recursive = TRUE))
+
+  write_summary <- function(dir, metrics) {
+    dir.create(file.path(dir, "tables"), recursive = TRUE)
+    data.table::fwrite(
+      data.frame(
+        taxon = "lichen", region = "north", season = NA, part = NA,
+        species = "sp1", metric = metrics, n = 100,
+        median = 0.7, p10 = 0.65, p90 = 0.75
+      ),
+      file.path(dir, "tables", "metric_summary.csv")
+    )
+  }
+
+  write_summary(file.path(root, "base"), c("oob_auc", "oob_r2"))
+  write_summary(file.path(root, "cand"), "oob_auc")
+
+  expect_warning(
+    out <- compare_experiments(
+      file.path(root, "cand"), file.path(root, "base"),
+      metrics = c("oob_auc", "oob_r2"), write = FALSE
+    ),
+    "only in the baseline: oob_r2"
+  )
+  expect_equal(unique(out$metrics$metric), "oob_auc")
+})
+
 test_that("the baseline does not compare with itself", {
   expect_null(experiment_config("exp_000_parity_v2")$baseline)
   expect_equal(

@@ -94,7 +94,7 @@ the test dataset's file index is `lookup/dataset_manifest.csv`.
 The harness reads file locations only from that manifest.
 
 So the one requirement is **read access to the share**, on the
-ABMI network or VPN.0000
+ABMI network or VPN.
 
 Off the network, copy the two published folders to your machine
 and point the harness at them. The variables can also go in your

@@ -37,7 +37,7 @@ works for production, but it confines R&D to one taxon: a method that improves
 plant models may or may not improve bird models, and testing it three times in
 three codebases duplicates effort.
 
-This R&D repository is designed to streamline model R&D accross all taxa. It is for testing new methods; it does not produce the final species models or reporting products.
+This R&D repository is designed to streamline model R&D across all taxa. It is for testing new methods; it does not produce the final species models or reporting products.
 
 ## Repository structure
 
@@ -48,7 +48,7 @@ sdmMethodsDev/
 │   ├── v2_results/         # the v2 parity reference, from _setup/07
 │   ├── external/           # downloaded sources (ABMIexploreR), from _setup/07
 │   ├── covariates/         # reserved; empty
-│   └── v2_scripts/         # v2 scripts as received by toxon leads; reference only
+│   └── v2_scripts/         # v2 scripts as received by taxon leads; reference only
 ├── 1_code/
 │   ├── harness/            # the shared pipeline; names no taxon or method
 │   ├── methods/            # engines, selection rules, resampling, metrics
@@ -116,7 +116,7 @@ flowchart TD
 
 **Everything is compared with one v2 baseline**
 
-`1_code\experiments\exp_000_parity_v2` runs taxon specs that mirror the v2 modelling methods and produce coeefients in parity with the v2 modelling outputs. Results from the `exp_000_parity_v2` thus serve as a baseline that future experiments can be compared to. I.e.:
+`1_code\experiments\exp_000_parity_v2` runs taxon specs that mirror the v2 modelling methods and produce coefficients in parity with the v2 modelling outputs. Results from the `exp_000_parity_v2` thus serve as a baseline that future experiments can be compared to. I.e.:
 
 exp_000 runs every taxon's v2 spec and checks it against the published
 v2.0 output. Every later experiment changes one thing and is compared

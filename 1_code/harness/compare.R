@@ -17,6 +17,8 @@
 #     flexible methods.
 #   - Warns when the two sides hold different draw counts. Judge
 #     noise from `share_better` and the p10-p90 bands.
+#   - Warns, with names, about species or metrics only one side
+#     holds: the join drops them.
 # ---
 
 # 1. Setup ----
@@ -76,6 +78,76 @@ default_compare_metrics <- function() {
     "oob_auc", "oob_deviance_explained", "oob_rmse",
     "oob_spearman", "oob_calibration_slope"
   )
+}
+
+## 2.2 warn_unmatched() ----
+
+#' Warn About Species Only One Experiment Holds
+#'
+#' compare_experiments() joins on species, so a species that failed
+#' or was dropped on one side would leave the comparison without
+#' notice. This names them, by side, with a count.
+#'
+#' @param baseline,candidate data.tables of metric summary rows,
+#'   already filtered to the compared metrics.
+#' @param keys Character vector of the columns that identify a
+#'   species (taxon, region, season, part, species).
+#' @param show Integer. Names listed per side before the rest are
+#'   counted only.
+#' @return Invisibly, a list of the unmatched keys per side.
+#'
+#' @example # Example usage of the function
+#' # warn_unmatched(baseline, candidate,
+#' #                c("taxon", "region", "season", "part",
+#' #                  "species"))
+warn_unmatched <- function(baseline, candidate, keys, show = 10) {
+  base_keys <- unique(baseline[, keys, with = FALSE])
+  cand_keys <- unique(candidate[, keys, with = FALSE])
+
+  only <- list(
+    baseline = fsetdiff(base_keys, cand_keys),
+    candidate = fsetdiff(cand_keys, base_keys)
+  )
+
+  # One readable label per species: taxon/region[/season][/part]:
+  # species, skipping the empty season and part most taxa have
+  label <- function(rows) {
+    parts <- rows[, c("taxon", "region", "season", "part"),
+                  with = FALSE]
+    prefix <- apply(parts, 1, function(x) {
+      paste(x[nzchar(x) & !is.na(x)], collapse = "/")
+    })
+    paste0(prefix, ": ", rows$species)
+  }
+
+  lines <- character()
+
+  for (side in names(only)) {
+    rows <- only[[side]]
+
+    if (nrow(rows) == 0) {
+      next
+    }
+
+    names_shown <- utils::head(label(rows), show)
+    more <- nrow(rows) - length(names_shown)
+
+    lines <- c(lines, paste0(
+      nrow(rows), " species only in the ", side, ": ",
+      paste(names_shown, collapse = ", "),
+      if (more > 0) paste0(" and ", more, " more") else ""
+    ))
+  }
+
+  if (length(lines) > 0) {
+    warning(
+      "Species missing from one experiment are left out of the ",
+      "comparison.\n", paste(lines, collapse = "\n"),
+      call. = FALSE
+    )
+  }
+
+  invisible(only)
 }
 
 # 3. compare_experiments() ----
@@ -148,8 +220,39 @@ compare_experiments <- function(
     rows[metric %in% metrics, c(keys, "metric", values), with = FALSE]
   }
 
+  baseline <- pick(baseline)
+  candidate <- pick(candidate)
+
+  # The join keeps only species both experiments hold, so a species
+  # that failed or was dropped in one would leave the comparison
+  # unseen; name them before they go
+  warn_unmatched(baseline, candidate, keys)
+
+  # The same holds for a metric: one that only one experiment
+  # computed would leave the comparison without notice
+  metric_sides <- list(
+    baseline = setdiff(unique(baseline$metric), candidate$metric),
+    candidate = setdiff(unique(candidate$metric), baseline$metric)
+  )
+  metric_lines <- vapply(names(metric_sides), function(side) {
+    found <- metric_sides[[side]]
+    if (length(found) == 0) {
+      return(NA_character_)
+    }
+    paste0("only in the ", side, ": ", paste(found, collapse = ", "))
+  }, character(1))
+  metric_lines <- metric_lines[!is.na(metric_lines)]
+
+  if (length(metric_lines) > 0) {
+    warning(
+      "Metrics missing from one experiment are left out of the ",
+      "comparison.\n", paste(metric_lines, collapse = "\n"),
+      call. = FALSE
+    )
+  }
+
   joined <- merge(
-    pick(baseline), pick(candidate),
+    baseline, candidate,
     by = c(keys, "metric"), suffixes = c("_baseline", "_candidate")
   )
 
