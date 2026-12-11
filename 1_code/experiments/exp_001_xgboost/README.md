@@ -55,8 +55,8 @@ From the repository root:
 source("1_code/experiments/exp_001_xgboost/run.R")
 ```
 
-It reads the published test dataset and exp_000's
-`3_output/exp_000_parity_v2/tables/`, and writes stores to
+It reads the published test dataset and the published exp_000
+(`harness/run_store.R`), and writes stores to
 `2_pipeline/exp_001_xgboost/` and summaries to
 `3_output/exp_001_xgboost/`.
 

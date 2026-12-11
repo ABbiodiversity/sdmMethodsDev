@@ -43,6 +43,7 @@ load_harness <- function(
     "registry.R",
     "cache.R",
     "data_source.R",
+    "run_store.R",
     "spec.R",
     "data_load.R",
     "covariate_sets.R",

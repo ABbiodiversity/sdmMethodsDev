@@ -722,7 +722,8 @@ plot_zonal_contributions <- function(zonal, zone_var = "NrName",
 #'   this share of the baseline's mean (0.01 is 1%).
 #' @param write_tif Logical. Also write each difference GeoTIFF.
 #' @param baseline_pipeline_dir Character or NULL. The baseline's
-#'   pipeline folder; NULL for 2_pipeline/<baseline>.
+#'   pipeline folder; NULL for baseline_dirs()'s (the share copy
+#'   for exp_000).
 #' @param baseline_label Character or NULL. The baseline's name in
 #'   subtitles; NULL for `baseline`.
 #' @param figure_dir Character or NULL. Where figures go; NULL for
@@ -765,7 +766,7 @@ write_map_comparison_figures <- function(
   }
 
   baseline_pipeline_dir <- baseline_pipeline_dir %||%
-    file.path(root, "2_pipeline", baseline)
+    experiment_baseline_dirs(candidate_config, baseline)$pipeline_dir
   baseline_label <- baseline_label %||% baseline %||%
     basename(baseline_pipeline_dir)
   candidate_label <- basename(candidate_config$out_dir)

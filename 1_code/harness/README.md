@@ -31,6 +31,7 @@ its `run.R`, or a function in its `hooks/` (see the
 | `experiment.R` | `experiment_config()` (checks everything, lists every problem at once), `run_experiment()`, `script_step()`, `runs_for_species()` |
 | `new_experiment.R` | `new_experiment()`: scaffold an experiment's three folders |
 | `data_source.R` | The pinned published dataset versions; `test_dataset_dir()`, `v2_results_dir()`, `verify_published()` |
+| `run_store.R` | Runs on the share: the pinned baseline version (`sdm_published_runs`); `run_store_dirs()` (where a run writes), `baseline_dirs()` (where a baseline is read), `publish_run()` (seal a share run), `publish_local_run()` (copy a local run) |
 | `data_load.R` | `lookup/dataset_manifest.csv`, loaders, `covariate_files` joins, model frames; `covariate_columns_needed()` |
 | `cache.R` | Session cache for dataset reads |
 | `covariate_sets.R` | Named covariate sets, derived columns, term renaming |
@@ -154,3 +155,17 @@ Runs read the published dataset versions pinned in `data_source.R`
 (`sdm_published$versions`), on `//ABMI-DATA2/science/sdmMethodsDev/0_data/`.
 Set `SDM_TEST_DATASET` or `SDM_V2_RESULTS` to read another copy. Each
 call checks file presence and size; `verify_published()` checks md5.
+
+The baseline (exp_000) is stored on the same share beside `0_data/`,
+as `//ABMI-DATA2/science/sdmMethodsDev/exp_000_parity_v2/<version>/`
+with `2_pipeline/` and `3_output/` inside, and every
+experiment compares with the version pinned in `run_store.R`
+(`sdm_published_runs$versions`), on whichever machine it runs.
+`experiment_config()` finds it before fitting, and the run record
+names the version compared with. Set `SDM_EXP_000_PARITY_V2` to a
+folder holding a copy to read that instead, or `baseline = NULL` to
+skip the comparison offline. A full exp_000 run writes straight to
+the share (`run_store_dirs()` with a version, in its `run.R`) and is
+then sealed with `checksums.csv` (`publish_run()`); a sealed version
+is never written again, so a new run takes a new version and the pin
+is moved by hand.

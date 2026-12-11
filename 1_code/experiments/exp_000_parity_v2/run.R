@@ -9,6 +9,10 @@
 #   - the framework: 1_code/harness/, methods/, modules/
 #   - species.csv in this folder
 # outputs:
+#   locally, or with a store version (section 1.2) in
+#   //ABMI-DATA2/science/sdmMethodsDev/exp_000_parity_v2/
+#   <version>/ as 2_pipeline/ and 3_output/, sealed with
+#   checksums.csv and publish_record.md (section 3):
 #   in 2_pipeline/exp_000_parity_v2/:
 #     - <run>/<region>/ result stores, and run_log.csv
 #     - predictions/<run>/, the per-cell maps as RDS
@@ -40,9 +44,22 @@ exp_dir <- "1_code/experiments/exp_000_parity_v2"
 source(file.path(exp_dir, "utils", "parity_targets.R"))
 
 ## 1.2 Configure the run ----
+# Where the run is stored (harness/run_store.R). NULL writes to
+# 2_pipeline/ and 3_output/ as usual: plumbing and five-draw
+# checks. A new date (YYYY-MM-DD) writes the whole run straight
+# to //ABMI-DATA2/science/sdmMethodsDev/exp_000_parity_v2/
+# <date>/, so it does not fill local disk and
+# is backed up; section 3 then seals it. Use it for every full
+# run, which experiments compare with once its version is
+# pinned in sdm_published_runs. Keep the date when resuming a
+# stopped run; a sealed date is refused.
+store <- run_store_dirs("exp_000_parity_v2", version = NULL)
+
 # See experiment_config() and docs/getting_started.md
 config <- experiment_config(
   id = "exp_000_parity_v2",
+  pipeline_dir = store$pipeline_dir,
+  out_dir = store$out_dir,
 
   # Runs, from names(standard_specs())
   taxa = c(
@@ -124,6 +141,18 @@ results <- run_experiment(
     report = script_step(file.path(exp_dir, "03_build_report.R"))
   )
 )
+
+# 3. Publish ----
+# A run on the share is sealed: checksums.csv and
+# publish_record.md, after which its version is never written
+# again. The committed summaries are copied to
+# 3_output/exp_000_parity_v2/. Then pin the version in
+# sdm_published_runs (harness/run_store.R) so experiments, on
+# any machine, compare with it. md5 = TRUE reads the run back
+# from the share once; FALSE records sizes only.
+if (!is.null(store$version)) {
+  publish_run(config, md5 = TRUE)
+}
 
 # Commit run_record.md, report.md and the small summary tables
 # only after a full run: every species, n_bootstraps = 100.

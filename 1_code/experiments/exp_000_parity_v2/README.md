@@ -62,7 +62,15 @@ not hold.
   via `harness/data_source.R`).
 - **Outputs:** the stores in `2_pipeline/exp_000_parity_v2/`, the
   summary tables every experiment writes (see the
-  [harness README](../../harness/README.md#outputs)), and:
+  [harness README](../../harness/README.md#outputs)), and the
+  outputs below. A full run sets a store version in `run.R`
+  (section 1.2) and writes both folders straight to
+  `//ABMI-DATA2/science/sdmMethodsDev/exp_000_parity_v2/<version>/`
+  instead, to spare local disk and keep a backup; section 3 seals it
+  (`checksums.csv`, `publish_record.md`) and copies the committed
+  summaries to `3_output/exp_000_parity_v2/`. Experiments compare
+  with the version pinned in `harness/run_store.R`, so move the pin
+  after a new full run.
 
 | Output | Holds |
 | --- | --- |

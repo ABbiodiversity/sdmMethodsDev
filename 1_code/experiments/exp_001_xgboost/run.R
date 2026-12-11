@@ -4,7 +4,7 @@
 # created: 2026-10-03
 # inputs:
 #   - the published test dataset (harness/data_source.R)
-#   - 3_output/exp_000_parity_v2/tables/, the v2 baseline
+#   - exp_000, the v2 baseline, from the share (run_store.R)
 #   - species.csv in this folder: exp_000's species
 # outputs:
 #   in 2_pipeline/exp_001_xgboost/:

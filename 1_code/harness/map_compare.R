@@ -906,8 +906,9 @@ summarise_map_comparisons <- function(comparison) {
 #' @param weights NULL (default; equal-area cells, as Pontius) or
 #'   "area" to weight by AreaKm2.
 #' @param baseline_pipeline_dir,baseline_out_dir Character or
-#'   NULL. The baseline's folders; NULL for
-#'   2_pipeline/<baseline> and 3_output/<baseline>.
+#'   NULL. The baseline's folders; NULL for baseline_dirs()'s:
+#'   the share copy for exp_000, else 2_pipeline/<baseline> and
+#'   3_output/<baseline>.
 #' @param write Logical. Write map_comparison.csv,
 #'   map_comparison_zonal.csv and map_comparison_summary.csv to
 #'   the candidate's tables/.
@@ -939,12 +940,15 @@ compare_map_predictions <- function(
     stop("`weights` must be NULL or \"area\".", call. = FALSE)
   }
 
-  root <- candidate_config$project_root
+  # exp_000 is read from the share (run_store.R)
   baseline <- baseline %||% basename(baseline_pipeline_dir)
-  baseline_pipeline_dir <- baseline_pipeline_dir %||%
-    file.path(root, "2_pipeline", baseline)
-  baseline_out_dir <- baseline_out_dir %||%
-    file.path(root, "3_output", baseline)
+
+  if (is.null(baseline_pipeline_dir) || is.null(baseline_out_dir)) {
+    found <- experiment_baseline_dirs(candidate_config, baseline)
+    baseline_pipeline_dir <- baseline_pipeline_dir %||%
+      found$pipeline_dir
+    baseline_out_dir <- baseline_out_dir %||% found$out_dir
+  }
 
   # Step 2: The grid columns the strata and zones need
   grid <- load_spatial_grid(candidate_config$prediction$grid_dir)
@@ -1086,7 +1090,7 @@ map_compare_step <- function(figures = TRUE, figure_species = NULL,
     }
 
     baseline_maps <- settings$baseline_pipeline_dir %||%
-      file.path(config$project_root, "2_pipeline", baseline)
+      experiment_baseline_dirs(config, baseline)$pipeline_dir
 
     if (!dir.exists(file.path(baseline_maps, "predictions"))) {
       message(
