@@ -96,12 +96,12 @@ drives to about 1e-15 on every shared species and term. Gaps:
 - Bird `TreedFen` is one coefficient in the package and nine age
   classes in v2, so those terms do not join.
 - Mammals: the pinned commit holds the 2024 tables the harness
-  reproduces, on the link scale; `08` back-transforms them. Its draws
+  reproduces, on the link scale; `07` back-transforms them. Its draws
   are one fit repeated, so they are scored on iteration 1. South
   `WetlandMargin`, the placeholder `Bare`, woodland caribou and deer
   are not published.
 
-`08` relabels the package's terms to the harness's names only where
+`07` relabels the package's terms to the harness's names only where
 values were checked identical. Plant habitat terms are relabelled as
 v2 publishes them; bird landcover is translated onto v2's habitat
 template by `modules/birds/standardize.R`; mammal seasons are averaged,

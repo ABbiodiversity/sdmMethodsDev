@@ -6,15 +6,15 @@ Written by `run_record()`. The result stores this describes are gitignored; this
 
 _Volatile. Excluded from cross-run comparison._
 
-- **git_commit**: c3b3ecc488c3b7843bc5d10a3517af792ff67785
-- **git_uncommitted_code**: 3 file(s) under 1_code/ differ
+- **git_commit**: fbc7cc0e1c77f63389ead11e495ef905718ea589
+- **git_uncommitted_code**: none
 - **hooks**: none
 - **packages**: data.table 1.18.0
 - **pipeline_dir**: D:/local_projects/active/sdmMethodsDev/2_pipeline/exp_000_parity_v2
 - **platform**: x86_64-w64-mingw32
 - **r_version**: 4.5.0
 - **session_info**: D:/local_projects/active/sdmMethodsDev/2_pipeline/exp_000_parity_v2/session_info.txt
-- **written_at**: 2026-11-20 18:05:58
+- **written_at**: 2026-12-11 17:18:16
 
 ## Configuration
 
