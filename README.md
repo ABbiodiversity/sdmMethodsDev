@@ -47,7 +47,6 @@ sdmMethodsDev/
 │   ├── test_dataset/       # _setup/ output; runs read the published copy
 │   ├── v2_results/         # the v2 parity reference, from _setup/07
 │   ├── external/           # downloaded sources (ABMIexploreR), from _setup/07
-│   ├── covariates/         # reserved; empty
 │   └── v2_scripts/         # v2 scripts as received by taxon leads; reference only
 ├── 1_code/
 │   ├── harness/            # the shared pipeline; names no taxon or method
