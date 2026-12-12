@@ -106,7 +106,7 @@ config <- experiment_config(
   # v2 rule and the harness defaults (harness/predict_spatial.R):
   # the median draw, current land cover, the whole province, and
   # only the regions v2 published for each species
-  prediction = prediction_config(enabled = TRUE)
+  prediction = prediction_config(enabled = TRUE, draws = "all")
 )
 
 ## 1.3 The v2 reference ----
