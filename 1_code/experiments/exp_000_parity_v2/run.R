@@ -53,7 +53,7 @@ source(file.path(exp_dir, "utils", "parity_targets.R"))
 # run, which experiments compare with once its version is
 # pinned in sdm_published_runs. Keep the date when resuming a
 # stopped run; a sealed date is refused.
-store <- run_store_dirs("exp_000_parity_v2", version = NULL)
+store <- run_store_dirs("exp_000_parity_v2", version = "2026-12-12")
 
 # See experiment_config() and docs/getting_started.md
 config <- experiment_config(
@@ -79,7 +79,8 @@ config <- experiment_config(
   # and one of each pair balanced between north and south. Its
   # `note` column gives each species' numbers. Shorten trials by
   # species, not draws, so the bands stay honest.
-  species = file.path(exp_dir, "species.csv"),
+  # species = file.path(exp_dir, "species.csv"),
+  species = NULL,
 
   # 100 is v2's and the only count the gate reads; below ~20 the
   # 10-90% bands are unstable. 5 checks the plumbing.
