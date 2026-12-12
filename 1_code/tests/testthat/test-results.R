@@ -165,7 +165,7 @@ test_that("an experiment is compared with its baseline by key", {
   )
 })
 
-test_that("species only one experiment holds are named", {
+test_that("species the baseline lacks are named", {
   root <- file.path(tempdir(), "compare_unmatched_test")
   unlink(root, recursive = TRUE)
   on.exit(unlink(root, recursive = TRUE))
@@ -185,33 +185,33 @@ test_that("species only one experiment holds are named", {
   write_summary(file.path(root, "base"), c("sp1", "sp2", "sp3"))
   write_summary(file.path(root, "cand"), c("sp1", "sp2", "sp4"))
 
-  expect_warning(
-    out <- compare_experiments(
-      file.path(root, "cand"), file.path(root, "base"),
-      write = FALSE
+  write_summary(file.path(root, "subset"), c("sp1", "sp2"))
+
+  # The candidate's extra species warns, by name; the baseline's
+  # is a counted message only
+  expect_message(
+    expect_warning(
+      out <- compare_experiments(
+        file.path(root, "cand"), file.path(root, "base"),
+        write = FALSE
+      ),
+      "1 species only in the candidate: lichen/north: sp4"
     ),
-    "1 species only in the baseline: lichen/north: sp3"
+    "1 baseline species are not in this experiment"
   )
   expect_equal(sort(out$metrics$species), c("sp1", "sp2"))
 
-  warnings_seen <- character()
-  withCallingHandlers(
-    compare_experiments(
-      file.path(root, "cand"), file.path(root, "base"),
-      write = FALSE
-    ),
-    warning = function(w) {
-      warnings_seen <<- c(warnings_seen, conditionMessage(w))
-      invokeRestart("muffleWarning")
-    }
-  )
-  expect_match(warnings_seen, "only in the candidate: .*sp4")
+  # A subset of the baseline raises no warning
+  expect_no_warning(suppressMessages(compare_experiments(
+    file.path(root, "subset"), file.path(root, "base"),
+    write = FALSE
+  )))
 
-  # Matching sets raise no warning
-  expect_no_warning(compare_experiments(
+  # Matching sets raise neither
+  expect_no_message(expect_no_warning(compare_experiments(
     file.path(root, "base"), file.path(root, "base"),
     write = FALSE
-  ))
+  )))
 })
 
 test_that("metrics only one experiment holds are named", {

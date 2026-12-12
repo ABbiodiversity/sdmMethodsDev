@@ -17,8 +17,10 @@
 #     flexible methods.
 #   - Warns when the two sides hold different draw counts. Judge
 #     noise from `share_better` and the p10-p90 bands.
-#   - Warns, with names, about species or metrics only one side
-#     holds: the join drops them.
+#   - The join drops species or metrics only one side holds. It
+#     warns, with names, about species only the candidate holds
+#     and metrics only one side holds; species only the baseline
+#     holds (a subset experiment) get a one-line count.
 # ---
 
 # 1. Setup ----
@@ -82,18 +84,24 @@ default_compare_metrics <- function() {
 
 ## 2.2 warn_unmatched() ----
 
-#' Warn About Species Only One Experiment Holds
+#' Warn About Species the Baseline Lacks
 #'
-#' compare_experiments() joins on species, so a species that failed
-#' or was dropped on one side would leave the comparison without
-#' notice. This names them, by side, with a count.
+#' compare_experiments() joins on species, so a species only one
+#' side holds leaves the comparison. The two sides differ in kind:
+#' - Candidate only: the baseline failed or never fitted a species
+#'   the experiment did, so the experiment cannot be judged on it.
+#'   This warns, with names and a count.
+#' - Baseline only: usually the experiment fits a subset (the full
+#'   baseline holds every species), so this is only a one-line
+#'   message with the count. A species that failed in the
+#'   experiment is in its own run_log.csv.
 #'
 #' @param baseline,candidate data.tables of metric summary rows,
 #'   already filtered to the compared metrics.
 #' @param keys Character vector of the columns that identify a
 #'   species (taxon, region, season, part, species).
-#' @param show Integer. Names listed per side before the rest are
-#'   counted only.
+#' @param show Integer. Names listed before the rest are counted
+#'   only.
 #' @return Invisibly, a list of the unmatched keys per side.
 #'
 #' @example # Example usage of the function
@@ -120,29 +128,27 @@ warn_unmatched <- function(baseline, candidate, keys, show = 10) {
     paste0(prefix, ": ", rows$species)
   }
 
-  lines <- character()
+  # A subset experiment against a full baseline is the normal
+  # case, so the baseline's extra species are counted, not named
+  n_base_only <- nrow(only$baseline)
+  if (n_base_only > 0) {
+    message(
+      n_base_only, " baseline species are not in this experiment; ",
+      "compared on the ", nrow(fintersect(base_keys, cand_keys)),
+      " both hold."
+    )
+  }
 
-  for (side in names(only)) {
-    rows <- only[[side]]
-
-    if (nrow(rows) == 0) {
-      next
-    }
-
+  rows <- only$candidate
+  if (nrow(rows) > 0) {
     names_shown <- utils::head(label(rows), show)
     more <- nrow(rows) - length(names_shown)
 
-    lines <- c(lines, paste0(
-      nrow(rows), " species only in the ", side, ": ",
-      paste(names_shown, collapse = ", "),
-      if (more > 0) paste0(" and ", more, " more") else ""
-    ))
-  }
-
-  if (length(lines) > 0) {
     warning(
-      "Species missing from one experiment are left out of the ",
-      "comparison.\n", paste(lines, collapse = "\n"),
+      "Species the baseline lacks are left out of the comparison.\n",
+      nrow(rows), " species only in the candidate: ",
+      paste(names_shown, collapse = ", "),
+      if (more > 0) paste0(" and ", more, " more") else "",
       call. = FALSE
     )
   }
@@ -223,9 +229,8 @@ compare_experiments <- function(
   baseline <- pick(baseline)
   candidate <- pick(candidate)
 
-  # The join keeps only species both experiments hold, so a species
-  # that failed or was dropped in one would leave the comparison
-  # unseen; name them before they go
+  # The join keeps only species both experiments hold; name the
+  # candidate's unmatched species and count the baseline's
   warn_unmatched(baseline, candidate, keys)
 
   # The same holds for a metric: one that only one experiment
