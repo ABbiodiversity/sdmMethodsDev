@@ -72,6 +72,8 @@ All from its own folder:
 | Metrics scored, and those compared with exp_000 | `experiment_config(metrics = , compare_metrics = )` |
 | A new engine, rule, resampler or metric | A file in `hooks/` that registers it |
 | Per-unit predictions | `experiment_config(unit_predictions = "oob")` |
+| Spatial prediction onto the 1 km grid | `experiment_config(prediction = prediction_config(enabled = TRUE))` |
+| Comparison of the maps with exp_000's, cell by cell | `steps = list(map_compare = map_compare_step())`, with prediction enabled ([`docs/map_comparison.md`](../../docs/map_comparison.md)) |
 | Analysis beyond the standard tables | A step script, `steps = list(x = script_step(...))` |
 
 `modify_stage()`, `modify_region()` and `modify_resample()` validate

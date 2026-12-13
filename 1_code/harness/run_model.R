@@ -16,6 +16,9 @@
 #     forward (v2's `Climate` term).
 #   - Per-species seeds make parallel and serial runs identical.
 #   - A failed species or draw is logged and the run continues.
+#   - Each species writes a done marker (its log) when finished.
+#     `resume = TRUE` keeps those species and fits the rest, so a
+#     stopped run continues where it left off (section 7).
 # ---
 
 # 1. Setup ----
@@ -53,6 +56,18 @@
 #'   session; more start background R sessions.
 #' @param unit_predictions Character. "none", "oob" or "all"; see
 #'   result_store().
+#' @param save_models Logical. Save each stage's fitted object
+#'   when it has no coefficients (an engine such as xgboost), so
+#'   the predict step can map it; see predict_spatial.R. Stores
+#'   are unchanged either way.
+#' @param resume Logical. TRUE keeps every species a stopped run
+#'   finished (its shards, saved models and log, recorded by its
+#'   done marker) and fits only the rest. Each marker records the
+#'   draws, seed, unit predictions and save_models it was fitted
+#'   with; one that differs from this run is refitted. Specs are
+#'   not checked: resume only a run whose specs are unchanged.
+#'   FALSE (the default) clears any earlier shards and fits every
+#'   species.
 #' @param verbose Logical. Report progress.
 #' @return A data frame, one row per spec, species, region and
 #'   draw, recording what happened.
@@ -72,6 +87,8 @@ run_specs <- function(
   boot_seed = NULL,
   workers = 1L,
   unit_predictions = c("none", "oob", "all"),
+  save_models = FALSE,
+  resume = FALSE,
   verbose = TRUE
 ) {
   unit_predictions <- match.arg(unit_predictions)
@@ -89,7 +106,8 @@ run_specs <- function(
       run_dir = file.path(pipeline_dir, key), species = species,
       regions = regions, iterations = iterations,
       stage_models = stage_models, metrics = metrics,
-      boot_seed = boot_seed, unit_predictions = unit_predictions
+      boot_seed = boot_seed, unit_predictions = unit_predictions,
+      save_models = save_models
     )
   })
 
@@ -98,20 +116,62 @@ run_specs <- function(
     lapply(p$species, function(one) list(key = p$key, species = one))
   }), recursive = FALSE)
 
+  # Step 3: On resume, the species a stopped run finished. Their
+  # logs come from their done markers, in job order below.
+  finished <- if (isTRUE(resume)) {
+    lapply(jobs, function(job) {
+      read_done_marker(prepared[[job$key]], job$species)
+    })
+  } else {
+    vector("list", length(jobs))
+  }
+  todo <- vapply(finished, is.null, logical(1))
+
+  # Fitted objects from an earlier fit would not match the new
+  # stores, so they go whether or not this fit saves any. A fresh
+  # run also clears shards a stopped run left, so no stale done
+  # marker survives into a later resume.
+  if (isTRUE(resume)) {
+    for (job in jobs[todo]) {
+      p <- prepared[[job$key]]
+      unlink(file.path(p$run_dir, names(p$regions), "_models",
+                       safe_name(job$species)),
+             recursive = TRUE)
+    }
+  } else {
+    for (p in prepared) {
+      unlink(p$shard_dir, recursive = TRUE)
+      unlink(file.path(p$run_dir, names(p$regions), "_models"),
+             recursive = TRUE)
+    }
+  }
+
   if (verbose) {
     cat(
-      "Fitting ", length(jobs), " species across ", length(specs),
+      "Fitting ", sum(todo), " species across ", length(specs),
       " spec(s), ", length(iterations), " draw(s) each, on ",
-      workers, " worker(s)\n",
+      workers, " worker(s)",
+      if (any(!todo)) {
+        paste0("; ", sum(!todo), " finished before, kept")
+      },
+      "\n",
       sep = ""
     )
   }
 
-  logs <- run_jobs(jobs, prepared, workers, verbose)
+  logs <- vector("list", length(jobs))
+  logs[!todo] <- lapply(finished[!todo], `[[`, "log")
+  logs[todo] <- run_jobs(jobs[todo], prepared, workers, verbose)
 
-  # Step 3: Join each spec's shards into its region stores
+  # Step 4: Join each spec's shards into its region stores. The
+  # shards go only once every spec is merged, so a run stopped
+  # while merging can still resume.
   for (p in prepared) {
     merge_spec_shards(p)
+  }
+
+  for (p in prepared) {
+    unlink(p$shard_dir, recursive = TRUE)
   }
 
   log <- do.call(rbind, logs)
@@ -159,6 +219,7 @@ run_spec <- function(spec, data_dir, run_dir, ...) {
 #' @param species,regions,iterations,stage_models,metrics,boot_seed
 #'   As in run_specs().
 #' @param unit_predictions Character.
+#' @param save_models Logical. See run_specs().
 #' @return A list: the spec, its regions (each with its data,
 #'   grid and species), the province-wide data, the species to
 #'   fit, and the run settings a worker needs.
@@ -168,7 +229,7 @@ run_spec <- function(spec, data_dir, run_dir, ...) {
 prepare_spec <- function(
   spec, key, data_dir, run_dir, species = NULL, regions = NULL,
   iterations = 1:100, stage_models = NULL, metrics = NULL,
-  boot_seed = NULL, unit_predictions = "none"
+  boot_seed = NULL, unit_predictions = "none", save_models = FALSE
 ) {
   # Before any read, so covariates follow the replacement sets
   spec <- apply_stage_models(spec, stage_models)
@@ -235,7 +296,8 @@ prepare_spec <- function(
     iterations = iterations,
     base_seed = base_seed,
     metrics = metrics,
-    unit_predictions = unit_predictions
+    unit_predictions = unit_predictions,
+    save_models = isTRUE(save_models)
   )
 }
 
@@ -563,7 +625,8 @@ run_jobs <- function(jobs, prepared, workers = 1L, verbose = TRUE) {
   on.exit(parallel::stopCluster(cluster), add = TRUE)
 
   parallel::clusterCall(
-    cluster, load_worker, project_root, getOption("sdm.hook_files")
+    cluster, load_worker, project_root, getOption("sdm.hook_files"),
+    .libPaths()
   )
 
   # Step 2: Each job carries only its own spec's prepared data
@@ -580,11 +643,20 @@ run_jobs <- function(jobs, prepared, workers = 1L, verbose = TRUE) {
 #'
 #' @param project_root Character. The repository root.
 #' @param hooks Character or NULL. The experiment's hook files.
+#' @param lib_paths Character or NULL. The main session's
+#'   .libPaths(), so a worker loads the same package versions
+#'   (the project's renv library) whatever folder it starts in.
 #' @return NULL, invisibly.
 #'
 #' @example # Example usage of the function
-#' # parallel::clusterCall(cluster, load_worker, root, NULL)
-load_worker <- function(project_root, hooks = NULL) {
+#' # parallel::clusterCall(cluster, load_worker, root, NULL,
+#' #                       .libPaths())
+load_worker <- function(project_root, hooks = NULL,
+                        lib_paths = NULL) {
+  if (!is.null(lib_paths)) {
+    .libPaths(lib_paths)
+  }
+
   session <- globalenv()
 
   source(
@@ -617,7 +689,8 @@ fit_species_worker <- function(task) {
 #' Fit One Species in Every Region of a Spec
 #'
 #' Writes a shard store per region. Province-wide draws and
-#' stage fits are made once and shared by the regions.
+#' stage fits are made once and shared by the regions. A done
+#' marker, written last, records the species' log for a resume.
 #'
 #' @param species Character.
 #' @param p A prepare_spec() result.
@@ -743,14 +816,24 @@ fit_species <- function(species, p) {
         store = shard, species = species, region = region$name,
         boot = boot, grid = region$grid, metrics = p$metrics,
         fixed = fixed,
-        validation_frame = province$frame
+        validation_frame = province$frame,
+        # In the final store's folder: shards are deleted
+        models_dir = if (isTRUE(p$save_models)) {
+          file.path(p$run_dir, region$name, "_models",
+                    safe_name(species))
+        }
       )
     })
 
     logs[[region$name]] <- do.call(rbind, outcomes)
   }
 
-  do.call(rbind, logs)
+  # Step 4: Mark the species done, last, so a species stopped part
+  # way has no marker and is refitted on resume
+  log <- do.call(rbind, logs)
+  write_done_marker(p, species, log)
+
+  log
 }
 
 ## 4.5 fit_province_stages() ----
@@ -1071,6 +1154,9 @@ carry_values <- function(selected, data, stage) {
 #'   already fitted at province scope, or NULL.
 #' @param validation_frame The province-wide frame, or NULL;
 #'   passed to the spec's `validate` function.
+#' @param models_dir Character or NULL. Where to save the fitted
+#'   object of each stage without coefficients, as
+#'   `<boot>__<stage>.rds`; NULL saves nothing.
 #' @return A one-row data frame recording the outcome.
 #'
 #' @example # Example usage of the function
@@ -1078,7 +1164,7 @@ carry_values <- function(selected, data, stage) {
 #' #              NULL)
 run_one_draw <- function(
   spec, frame, draw, store, species, region, boot, grid,
-  metrics, fixed = NULL, validation_frame = NULL
+  metrics, fixed = NULL, validation_frame = NULL, models_dir = NULL
 ) {
   outcome <- function(status, note = NA_character_) {
     data.frame(
@@ -1103,6 +1189,7 @@ run_one_draw <- function(
     carried <- NULL
     last <- NULL
     stage_coefficients <- list()
+    stage_selected <- list()
 
     for (stage in spec$stages) {
       # Carried stage as a column (v2's `Climate` term)
@@ -1144,10 +1231,12 @@ run_one_draw <- function(
         stage_coefficients[[stage$name]] <- selected$coefficients
       }
 
+      stage_selected[[stage$name]] <- selected
       last <- list(selected = selected, stage = stage)
     }
 
     last$stage_coefficients <- stage_coefficients
+    last$stage_selected <- stage_selected
     last$frame <- frame
 
     last
@@ -1183,6 +1272,21 @@ run_one_draw <- function(
       result$stage_coefficients[[stage_name]],
       stage = stage_name
     )
+  }
+
+  # A stage the stores cannot carry as coefficients keeps its
+  # fitted object, for the predict step. That includes an engine's
+  # hurdle: its grid tables have no Climate or pAspen slopes, so
+  # it is mapped cell by cell from the object.
+  if (!is.null(models_dir)) {
+    for (stage_name in names(result$stage_selected)) {
+      selected <- result$stage_selected[[stage_name]]
+
+      if (is.null(selected$coefficients)) {
+        save_stage_model(selected, models_dir, species, boot,
+                         stage_name)
+      }
+    }
   }
 
   in_bag <- frame$survey_unit_id %in% draw
@@ -1249,8 +1353,10 @@ run_one_draw <- function(
 
 #' Join a Spec's Shards into One Store per Region
 #'
-#' Joins shards in queue order (matching a serial run), writes
-#' meta.json, and removes the shards.
+#' Joins shards in queue order (matching a serial run) and writes
+#' meta.json. The shards are kept: run_specs() removes them once
+#' every spec is merged. Each store is rewritten from its shards,
+#' so merging again gives the same store.
 #'
 #' @param p A prepare_spec() result.
 #' @return NULL, invisibly.
@@ -1271,8 +1377,6 @@ merge_spec_shards <- function(p) {
 
     write_meta(store, run_meta(p, region))
   }
-
-  unlink(p$shard_dir, recursive = TRUE)
 
   invisible(NULL)
 }
@@ -1362,6 +1466,241 @@ run_meta <- function(p, region) {
 #' # safe_name("Black Bear") # "Black_Bear"
 safe_name <- function(x) {
   gsub("[^A-Za-z0-9._-]", "_", x)
+}
+
+## 6.4 save_stage_model() ----
+
+#' Save the Part of a Fitted Stage That Prediction Needs
+#'
+#' Keeps the formulas and the predictor (and each hurdle part's),
+#' with the predictor's enclosure cut down to the objects it
+#' reads, so the training frame and the other candidates are not
+#' written. The folder also records the species' own name, which
+#' safe_name() may have changed.
+#'
+#' @param selected A selection result.
+#' @param models_dir Character. The species' model folder.
+#' @param species Character. The species' own name.
+#' @param boot Integer.
+#' @param stage_name Character.
+#' @param warn_mb Numeric. Warn when the file is larger.
+#' @return The file path, invisibly.
+#'
+#' @example # Example usage of the function
+#' # save_stage_model(selected, dir, "AMRO", 1, "habitat")
+save_stage_model <- function(selected, models_dir, species, boot,
+                             stage_name, warn_mb = 25) {
+  dir.create(models_dir, recursive = TRUE, showWarnings = FALSE)
+  name_file <- file.path(models_dir, "species.txt")
+
+  if (!file.exists(name_file)) {
+    writeLines(species, name_file)
+  }
+
+  path <- file.path(models_dir,
+                    paste0(boot, "__", stage_name, ".rds"))
+  saveRDS(slim_selection(selected), path)
+
+  size_mb <- file.size(path) / 1024^2
+
+  if (isTRUE(size_mb > warn_mb)) {
+    warning(
+      "The saved ", stage_name, " object for ", species, ", draw ",
+      boot, ", is ", round(size_mb, 1), " MB; its predictor may ",
+      "still hold the training data.", call. = FALSE
+    )
+  }
+
+  invisible(path)
+}
+
+## 6.5 slim_selection() ----
+
+#' A Selection Result Cut Down to What Prediction Reads
+#'
+#' @param selected A selection result.
+#' @return A list of `formula`, `formulas`, `rule`, `predict`
+#'   and, for a hurdle, `parts` in the same shape.
+#'
+#' @example # Example usage of the function
+#' # slim_selection(selected)
+slim_selection <- function(selected) {
+  out <- list(
+    formula = selected$formula,
+    # A formula's environment can hold the frame it was built in
+    formulas = lapply(selected$formulas, function(f) {
+      if (inherits(f, "formula")) environment(f) <- globalenv()
+      f
+    }),
+    rule = selected$rule,
+    predict = if (is.function(selected$predict)) {
+      slim_closure(selected$predict)
+    }
+  )
+
+  if (!is.null(selected$parts)) {
+    out$parts <- lapply(selected$parts, slim_selection)
+  }
+
+  out
+}
+
+## 6.6 slim_closure() ----
+
+#' A Function With Only the Variables It Reads in Its Enclosure
+#'
+#' Walks the enclosing call frames up to the environment the
+#' framework was sourced into (or a top-level one) and copies the
+#' names the body uses into a fresh enclosure whose parent is
+#' that environment, so framework helpers still resolve. A copied
+#' function is slimmed the same way. Everything else in those
+#' frames (training data, other fits) is left behind.
+#'
+#' @param fn A function.
+#' @param depth Integer. How deep to slim nested functions.
+#' @return The function with its new enclosure.
+#'
+#' @example # Example usage of the function
+#' # f <- slim_closure(selected$predict)
+slim_closure <- function(fn, depth = 3L) {
+  env <- environment(fn)
+
+  if (is.null(env) || is.primitive(fn)) {
+    return(fn)
+  }
+
+  framework <- environment(slim_closure)
+  is_base <- function(e) {
+    identical(e, framework) || identical(e, topenv(e)) ||
+      identical(e, emptyenv())
+  }
+
+  if (is_base(env)) {
+    return(fn)
+  }
+
+  wanted <- setdiff(all.names(body(fn)), names(formals(fn)))
+  copied <- list()
+  frame <- env
+
+  while (!is_base(frame)) {
+    found <- setdiff(intersect(wanted, ls(frame, all.names = TRUE)),
+                     names(copied))
+
+    for (name in found) {
+      value <- get(name, envir = frame, inherits = FALSE)
+
+      if (is.function(value) && depth > 0) {
+        value <- slim_closure(value, depth - 1L)
+      }
+
+      copied[name] <- list(value)
+    }
+
+    frame <- parent.env(frame)
+  }
+
+  environment(fn) <- list2env(copied, parent = frame)
+  fn
+}
+
+# 7. Resuming a stopped run ----
+
+## 7.1 done_marker_path() ----
+
+#' Where One Species' Done Marker Is Kept
+#'
+#' Beside its shards, so it goes when they do.
+#'
+#' @param p A prepare_spec() result.
+#' @param species Character.
+#' @return Character. The marker's path.
+#'
+#' @example # Example usage of the function
+#' # done_marker_path(prepared$lichen, "Physcia.adscendens")
+done_marker_path <- function(p, species) {
+  file.path(p$shard_dir, "_done", paste0(safe_name(species), ".rds"))
+}
+
+## 7.2 fit_settings() ----
+
+#' The Settings a Species' Shards Depend On, Beyond Its Spec
+#'
+#' @param p A prepare_spec() result.
+#' @return A list: iterations, base seed, unit predictions and
+#'   whether fitted objects were saved.
+#'
+#' @example # Example usage of the function
+#' # fit_settings(prepared$lichen)
+fit_settings <- function(p) {
+  list(
+    iterations = as.integer(p$iterations),
+    base_seed = p$base_seed,
+    unit_predictions = p$unit_predictions,
+    save_models = isTRUE(p$save_models)
+  )
+}
+
+## 7.3 write_done_marker() ----
+
+#' Record That a Species Was Fitted, With Its Log
+#'
+#' Written to a temporary file and renamed into place, so a run
+#' stopped mid-write leaves no marker rather than a broken one.
+#'
+#' @param p A prepare_spec() result.
+#' @param species Character.
+#' @param log The species' log data frame (NULL when it has none).
+#' @return The marker's path, invisibly.
+#'
+#' @example # Example usage of the function
+#' # write_done_marker(prepared$lichen, "Physcia.adscendens", log)
+write_done_marker <- function(p, species, log) {
+  path <- done_marker_path(p, species)
+  dir.create(dirname(path), recursive = TRUE, showWarnings = FALSE)
+
+  temp <- paste0(path, ".tmp")
+  saveRDS(list(settings = fit_settings(p), log = log), temp)
+
+  if (file.exists(path)) {
+    file.remove(path)
+  }
+
+  if (!file.rename(temp, path)) {
+    stop("Could not write the done marker for ", species, ":\n  ",
+         path, call. = FALSE)
+  }
+
+  invisible(path)
+}
+
+## 7.4 read_done_marker() ----
+
+#' A Finished Species' Marker, if It Can Be Trusted
+#'
+#' @param p A prepare_spec() result.
+#' @param species Character.
+#' @return NULL when the species must be fitted: no marker, an
+#'   unreadable one, or one fitted with other settings. Otherwise
+#'   a list holding `log`.
+#'
+#' @example # Example usage of the function
+#' # read_done_marker(prepared$lichen, "Physcia.adscendens")
+read_done_marker <- function(p, species) {
+  path <- done_marker_path(p, species)
+
+  if (!file.exists(path)) {
+    return(NULL)
+  }
+
+  marker <- tryCatch(readRDS(path), error = function(e) NULL)
+
+  if (!is.list(marker) ||
+        !identical(marker$settings, fit_settings(p))) {
+    return(NULL)
+  }
+
+  list(log = marker$log)
 }
 
 # End of script ----

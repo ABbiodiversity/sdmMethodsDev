@@ -20,7 +20,7 @@
 # 1. Setup ----
 
 ## 1.1 Load packages ----
-library(data.table) # used throughout (version: 1.16.4)
+library(data.table) # used throughout (version: 1.18.0)
 
 # 2. load_harness() ----
 
@@ -43,6 +43,7 @@ load_harness <- function(
     "registry.R",
     "cache.R",
     "data_source.R",
+    "run_store.R",
     "spec.R",
     "data_load.R",
     "covariate_sets.R",
@@ -53,11 +54,14 @@ load_harness <- function(
     "selection.R",
     "eval_metrics.R",
     "predict_grid.R",
+    "predict_spatial.R",
     "result.R",
     "run_record.R",
     "run_model.R",
     "summarise.R",
     "compare.R",
+    "map_compare.R",
+    "map_plots.R",
     "experiment.R",
     "new_experiment.R"
   )

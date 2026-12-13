@@ -6,26 +6,38 @@ Written by `run_record()`. The result stores this describes are gitignored; this
 
 _Volatile. Excluded from cross-run comparison._
 
-- **git_commit**: a19b94c
+- **git_commit**: c9c532cc108b2daf4035e704224e3b8f1f45e1b1
+- **git_uncommitted_code**: 5 file(s) under 1_code/ differ
+- **hooks**: none
+- **packages**: data.table 1.18.0
 - **pipeline_dir**: D:/local_projects/active/sdmMethodsDev/2_pipeline/exp_001_xgboost
+- **platform**: x86_64-w64-mingw32
 - **r_version**: 4.5.0
-- **written_at**: 2026-10-08 13:51:37
+- **session_info**: D:/local_projects/active/sdmMethodsDev/2_pipeline/exp_001_xgboost/session_info.txt
+- **written_at**: 2026-12-10 15:16:11
 
 ## Configuration
 
 - **boot_seed**: 20260909.0000
 - **changes_from_v2**: bryophyte: habitat <- xgboost with `single`, on every covariate the v2 candidates use, lichen: habitat <- xgboost with `single`, on every covariate the v2 candidates use, mite: habitat <- xgboost with `single`, on every covariate the v2 candidates use, vascular_plant: habitat <- xgboost with `single`, on every covariate the v2 candidates use, mammal_summer: habitat <- xgboost with `single` inside `hurdle`, on every covariate the v2 candidates use, mammal_winter: habitat <- xgboost with `single` inside `hurdle`, on every covariate the v2 candidates use, bird: landcover <- xgboost with `single`, on every covariate the v2 candidates use
+- **compare_metrics**: oob_auc, oob_deviance_explained, oob_rmse, oob_spearman, oob_calibration_slope
 - **compared_with**: exp_000_parity_v2
 - **covariate_files**: none
-- **data_dir**: published 2026-10-05 (//ABMI-DATA2/science/sdmMethodsDev/0_data/test_dataset/2026-10-05)
+- **data_dir**: local (D:/local_projects/active/sdmMethodsDev/0_data/test_dataset)
 - **engines**: bayesglm, glm, xgboost
 - **focal_species**: bird=AMRO, bird=YEWA, bryophyte=Bryum.All, bryophyte=Ceratodon.purpureus, lichen=Cladonia.chlorophaea, lichen=Physcia.adscendens, mammal=Coyote_Summer, mammal=Coyote_Winter, mammal=Moose_Summer, mammal=Moose_Winter, mite=Ceratozetes.gracilis, mite=Trhypochthonius.tectorum, vascular_plant=Galium.boreale, vascular_plant=Vicia.americana
+- **hooks**: none
 - **jobs_not_ok**: 0
 - **jobs_ok**: 2800
 - **jobs_total**: 2800
+- **metrics**: all registered
 - **n_bootstraps**: 100
 - **plant_bootstrap**: spatial_block
+- **prediction**: draws median; scenarios current; extent province (caps from province); regions v2 published
+- **prediction_grid**: published kgrid22_bf7hfi2021_1km_v1 (//ABMI-DATA2/science/sdmMethodsDev/0_data/prediction_grid/kgrid22_bf7hfi2021_1km_v1)
+- **regions**: all
 - **selection**: aic_average, hurdle, single
+- **species_file**: species.csv
 - **species_n**: 14
 - **stage_models**: spec defaults (v2 candidate sets)
 - **taxa**: bird, bryophyte, lichen, mammal_summer, mammal_winter, mite, vascular_plant
@@ -41,10 +53,10 @@ _Volatile. Excluded from cross-run comparison._
 | bryophyte | south | 2 | 100 | 3800 | 2800 | 3200 |
 | lichen | north | 2 | 100 | 3800 | 2800 | 8600 |
 | lichen | south | 2 | 100 | 3800 | 2800 | 3200 |
-| mammal_summer | north | 2 | 100 | 27000 | 2800 | 9000 |
-| mammal_summer | south | 2 | 100 | 12000 | 2800 | 4000 |
-| mammal_winter | north | 2 | 100 | 27000 | 2800 | 9000 |
-| mammal_winter | south | 2 | 100 | 12000 | 2800 | 4000 |
+| mammal_summer | north | 2 | 100 | 28000 | 2800 | 9000 |
+| mammal_summer | south | 2 | 100 | 13000 | 2800 | 4000 |
+| mammal_winter | north | 2 | 100 | 28000 | 2800 | 9000 |
+| mammal_winter | south | 2 | 100 | 13000 | 2800 | 4000 |
 | mite | north | 2 | 100 | 3800 | 2800 | 8600 |
 | mite | south | 2 | 100 | 3800 | 2800 | 3200 |
 | vascular_plant | north | 2 | 100 | 3800 | 2800 | 8600 |
@@ -138,62 +150,62 @@ _Volatile. Excluded from cross-run comparison._
 | lichen | south | oob_prevalence | 198 | 0.1503 | 0.0880 | 0.2276 | 0.1554 | 0.0631 |
 | lichen | south | oob_rmse | 198 | 0.3071 | 0.2667 | 0.3400 | 0.3026 | 0.0308 |
 | lichen | south | oob_spearman | 198 | 0.4424 | 0.3345 | 0.5536 | 0.4450 | 0.0962 |
-| mammal_summer | north | insample_auc | 200 | 0.8581 | 0.8016 | 0.9232 | 0.8625 | 0.0515 |
-| mammal_summer | north | insample_calibration_slope | 200 | 1.1981 | 1.0736 | 1.3503 | 1.2003 | 0.1134 |
-| mammal_summer | north | insample_deviance_explained | 200 | 0.3281 | 0.2188 | 0.5058 | 0.3563 | 0.1192 |
-| mammal_summer | north | insample_n | 200 | 2563.5000 | 2538.0000 | 2587.0000 | 2577.0800 | 149.9873 |
-| mammal_summer | north | insample_prevalence | 200 | 0.2733 | 0.2209 | 0.3269 | 0.2735 | 0.0486 |
-| mammal_summer | north | insample_rmse | 200 | 0.3381 | 0.2718 | 0.3921 | 0.3329 | 0.0529 |
-| mammal_summer | north | insample_spearman | 200 | 0.5427 | 0.4776 | 0.6083 | 0.5443 | 0.0550 |
-| mammal_summer | north | oob_auc | 198 | 0.7320 | 0.6239 | 0.8311 | 0.7279 | 0.0939 |
-| mammal_summer | north | oob_calibration_slope | 198 | 0.7328 | 0.5138 | 0.9043 | 0.7140 | 0.1560 |
-| mammal_summer | north | oob_deviance_explained | 198 | 0.1175 | -0.0039 | 0.2809 | 0.1324 | 0.1232 |
-| mammal_summer | north | oob_n | 200 | 1489.5000 | 1466.0000 | 1515.0000 | 1475.9200 | 149.9873 |
-| mammal_summer | north | oob_prevalence | 198 | 0.2735 | 0.2193 | 0.3287 | 0.2728 | 0.0485 |
-| mammal_summer | north | oob_rmse | 198 | 0.3881 | 0.3254 | 0.4475 | 0.3871 | 0.0567 |
-| mammal_summer | north | oob_spearman | 198 | 0.3434 | 0.1906 | 0.4736 | 0.3326 | 0.1280 |
-| mammal_summer | south | insample_auc | 200 | 0.9372 | 0.8497 | 0.9834 | 0.9236 | 0.0581 |
-| mammal_summer | south | insample_calibration_slope | 200 | 1.3248 | 1.1967 | 1.4731 | 1.3418 | 0.1705 |
-| mammal_summer | south | insample_deviance_explained | 200 | 0.4830 | 0.2127 | 0.7205 | 0.4694 | 0.2018 |
-| mammal_summer | south | insample_n | 200 | 674.5000 | 662.0000 | 689.0000 | 678.4000 | 40.3178 |
-| mammal_summer | south | insample_prevalence | 200 | 0.4333 | 0.1750 | 0.6993 | 0.4364 | 0.2552 |
-| mammal_summer | south | insample_rmse | 200 | 0.2750 | 0.2031 | 0.3572 | 0.2821 | 0.0615 |
-| mammal_summer | south | insample_spearman | 200 | 0.6063 | 0.4993 | 0.6518 | 0.5879 | 0.0693 |
-| mammal_summer | south | oob_auc | 198 | 0.6964 | 0.5793 | 0.8222 | 0.7000 | 0.1072 |
-| mammal_summer | south | oob_calibration_slope | 198 | 0.6194 | 0.2620 | 0.9144 | 0.5829 | 0.2462 |
-| mammal_summer | south | oob_deviance_explained | 198 | 0.0110 | -0.1348 | 0.2337 | 0.0397 | 0.1496 |
-| mammal_summer | south | oob_n | 200 | 390.5000 | 376.0000 | 403.0000 | 386.6000 | 40.3178 |
-| mammal_summer | south | oob_prevalence | 198 | 0.4362 | 0.1686 | 0.7076 | 0.4370 | 0.2560 |
-| mammal_summer | south | oob_rmse | 198 | 0.4024 | 0.3277 | 0.4540 | 0.3920 | 0.0549 |
-| mammal_summer | south | oob_spearman | 198 | 0.2732 | 0.0934 | 0.4331 | 0.2647 | 0.1456 |
-| mammal_winter | north | insample_auc | 200 | 0.9002 | 0.8548 | 0.9364 | 0.8983 | 0.0312 |
-| mammal_winter | north | insample_calibration_slope | 200 | 1.1917 | 1.0741 | 1.3188 | 1.1931 | 0.0985 |
-| mammal_winter | north | insample_deviance_explained | 200 | 0.4193 | 0.3160 | 0.5419 | 0.4265 | 0.0850 |
-| mammal_winter | north | insample_n | 200 | 2609.5000 | 2585.0000 | 2640.1000 | 2626.3900 | 152.6091 |
-| mammal_winter | north | insample_prevalence | 200 | 0.1764 | 0.1455 | 0.2061 | 0.1760 | 0.0269 |
-| mammal_winter | north | insample_rmse | 200 | 0.2731 | 0.2476 | 0.2941 | 0.2715 | 0.0170 |
-| mammal_winter | north | insample_spearman | 200 | 0.5120 | 0.4346 | 0.6058 | 0.5227 | 0.0662 |
-| mammal_winter | north | oob_auc | 198 | 0.7752 | 0.6821 | 0.8527 | 0.7692 | 0.0752 |
-| mammal_winter | north | oob_calibration_slope | 198 | 0.7656 | 0.5352 | 0.9157 | 0.7370 | 0.1418 |
-| mammal_winter | north | oob_deviance_explained | 198 | 0.1574 | 0.0360 | 0.3124 | 0.1707 | 0.1157 |
-| mammal_winter | north | oob_n | 200 | 1517.5000 | 1486.9000 | 1542.0000 | 1500.6100 | 152.6091 |
-| mammal_winter | north | oob_prevalence | 198 | 0.1742 | 0.1426 | 0.2060 | 0.1734 | 0.0271 |
-| mammal_winter | north | oob_rmse | 198 | 0.3196 | 0.2964 | 0.3391 | 0.3189 | 0.0167 |
-| mammal_winter | north | oob_spearman | 198 | 0.3637 | 0.2263 | 0.4812 | 0.3550 | 0.1141 |
-| mammal_winter | south | insample_auc | 200 | 0.9264 | 0.8584 | 0.9852 | 0.9277 | 0.0461 |
-| mammal_winter | south | insample_calibration_slope | 200 | 1.2845 | 1.1743 | 1.4493 | 1.3122 | 0.1691 |
-| mammal_winter | south | insample_deviance_explained | 200 | 0.4432 | 0.2834 | 0.7411 | 0.4947 | 0.1691 |
-| mammal_winter | south | insample_n | 200 | 695.0000 | 682.0000 | 709.0000 | 699.1600 | 41.4843 |
-| mammal_winter | south | insample_prevalence | 200 | 0.3351 | 0.0822 | 0.6144 | 0.3449 | 0.2590 |
-| mammal_winter | south | insample_rmse | 200 | 0.2440 | 0.1354 | 0.3408 | 0.2378 | 0.0826 |
-| mammal_winter | south | insample_spearman | 200 | 0.5022 | 0.4257 | 0.7170 | 0.5554 | 0.1160 |
-| mammal_winter | south | oob_auc | 198 | 0.7337 | 0.6532 | 0.8294 | 0.7352 | 0.0705 |
-| mammal_winter | south | oob_calibration_slope | 198 | 0.5300 | 0.3979 | 0.7960 | 0.5699 | 0.1857 |
-| mammal_winter | south | oob_deviance_explained | 198 | 0.0265 | -0.1157 | 0.1905 | 0.0299 | 0.1202 |
-| mammal_winter | south | oob_n | 200 | 403.0000 | 389.0000 | 416.0000 | 398.8400 | 41.4843 |
-| mammal_winter | south | oob_prevalence | 198 | 0.3423 | 0.0803 | 0.6235 | 0.3480 | 0.2608 |
-| mammal_winter | south | oob_rmse | 198 | 0.3335 | 0.2224 | 0.4321 | 0.3301 | 0.0948 |
-| mammal_winter | south | oob_spearman | 198 | 0.2794 | 0.2280 | 0.3279 | 0.2804 | 0.0381 |
+| mammal_summer | north | insample_auc | 200 | 0.8579 | 0.8016 | 0.9220 | 0.8633 | 0.0512 |
+| mammal_summer | north | insample_calibration_slope | 200 | 1.1807 | 1.0681 | 1.3719 | 1.2060 | 0.1203 |
+| mammal_summer | north | insample_deviance_explained | 200 | 0.3268 | 0.2214 | 0.5016 | 0.3569 | 0.1169 |
+| mammal_summer | north | insample_n | 200 | 2563.0000 | 2533.8000 | 2592.0000 | 2576.6500 | 150.4575 |
+| mammal_summer | north | insample_prevalence | 200 | 0.2725 | 0.2204 | 0.3249 | 0.2730 | 0.0484 |
+| mammal_summer | north | insample_rmse | 200 | 0.3372 | 0.2725 | 0.3917 | 0.3325 | 0.0521 |
+| mammal_summer | north | insample_spearman | 200 | 0.5441 | 0.4797 | 0.6044 | 0.5453 | 0.0558 |
+| mammal_summer | north | oob_auc | 198 | 0.7264 | 0.6185 | 0.8338 | 0.7275 | 0.0989 |
+| mammal_summer | north | oob_calibration_slope | 198 | 0.7438 | 0.4925 | 0.9165 | 0.7112 | 0.1709 |
+| mammal_summer | north | oob_deviance_explained | 198 | 0.1157 | -0.0175 | 0.2858 | 0.1326 | 0.1316 |
+| mammal_summer | north | oob_n | 200 | 1490.0000 | 1461.0000 | 1519.2000 | 1476.3500 | 150.4575 |
+| mammal_summer | north | oob_prevalence | 198 | 0.2730 | 0.2184 | 0.3295 | 0.2737 | 0.0489 |
+| mammal_summer | north | oob_rmse | 198 | 0.3895 | 0.3226 | 0.4506 | 0.3878 | 0.0584 |
+| mammal_summer | north | oob_spearman | 198 | 0.3373 | 0.1789 | 0.4806 | 0.3320 | 0.1356 |
+| mammal_summer | south | insample_auc | 200 | 0.9360 | 0.8358 | 0.9837 | 0.9219 | 0.0605 |
+| mammal_summer | south | insample_calibration_slope | 200 | 1.3323 | 1.2026 | 1.5121 | 1.3670 | 0.1985 |
+| mammal_summer | south | insample_deviance_explained | 200 | 0.4495 | 0.2005 | 0.7238 | 0.4649 | 0.2070 |
+| mammal_summer | south | insample_n | 200 | 673.0000 | 656.0000 | 688.0000 | 676.8100 | 41.1119 |
+| mammal_summer | south | insample_prevalence | 200 | 0.4377 | 0.1739 | 0.6994 | 0.4364 | 0.2559 |
+| mammal_summer | south | insample_rmse | 200 | 0.2859 | 0.2041 | 0.3656 | 0.2833 | 0.0632 |
+| mammal_summer | south | insample_spearman | 200 | 0.6100 | 0.4817 | 0.6549 | 0.5841 | 0.0735 |
+| mammal_summer | south | oob_auc | 198 | 0.7101 | 0.5749 | 0.8231 | 0.7003 | 0.1055 |
+| mammal_summer | south | oob_calibration_slope | 198 | 0.6504 | 0.2651 | 0.9205 | 0.6124 | 0.2891 |
+| mammal_summer | south | oob_deviance_explained | 198 | 0.0193 | -0.1357 | 0.2418 | 0.0401 | 0.1438 |
+| mammal_summer | south | oob_n | 200 | 392.0000 | 377.0000 | 409.0000 | 388.1900 | 41.1119 |
+| mammal_summer | south | oob_prevalence | 198 | 0.4435 | 0.1688 | 0.7070 | 0.4370 | 0.2547 |
+| mammal_summer | south | oob_rmse | 198 | 0.3971 | 0.3265 | 0.4595 | 0.3920 | 0.0545 |
+| mammal_summer | south | oob_spearman | 198 | 0.2849 | 0.0897 | 0.4304 | 0.2653 | 0.1435 |
+| mammal_winter | north | insample_auc | 200 | 0.9011 | 0.8560 | 0.9361 | 0.8979 | 0.0310 |
+| mammal_winter | north | insample_calibration_slope | 200 | 1.1799 | 1.0722 | 1.3282 | 1.1931 | 0.1001 |
+| mammal_winter | north | insample_deviance_explained | 200 | 0.4167 | 0.3206 | 0.5401 | 0.4265 | 0.0826 |
+| mammal_winter | north | insample_n | 200 | 2608.5000 | 2582.7000 | 2636.3000 | 2624.0150 | 152.9481 |
+| mammal_winter | north | insample_prevalence | 200 | 0.1736 | 0.1452 | 0.2056 | 0.1751 | 0.0265 |
+| mammal_winter | north | insample_rmse | 200 | 0.2716 | 0.2478 | 0.2933 | 0.2707 | 0.0166 |
+| mammal_winter | north | insample_spearman | 200 | 0.5111 | 0.4427 | 0.5994 | 0.5212 | 0.0652 |
+| mammal_winter | north | oob_auc | 198 | 0.7763 | 0.6791 | 0.8498 | 0.7657 | 0.0765 |
+| mammal_winter | north | oob_calibration_slope | 198 | 0.7531 | 0.5456 | 0.9081 | 0.7296 | 0.1416 |
+| mammal_winter | north | oob_deviance_explained | 198 | 0.1566 | 0.0259 | 0.3033 | 0.1634 | 0.1160 |
+| mammal_winter | north | oob_n | 200 | 1518.5000 | 1490.7000 | 1544.3000 | 1502.9850 | 152.9481 |
+| mammal_winter | north | oob_prevalence | 198 | 0.1704 | 0.1417 | 0.2099 | 0.1751 | 0.0279 |
+| mammal_winter | north | oob_rmse | 198 | 0.3193 | 0.2994 | 0.3415 | 0.3202 | 0.0166 |
+| mammal_winter | north | oob_spearman | 198 | 0.3618 | 0.2215 | 0.4788 | 0.3519 | 0.1161 |
+| mammal_winter | south | insample_auc | 200 | 0.9353 | 0.8724 | 0.9872 | 0.9308 | 0.0490 |
+| mammal_winter | south | insample_calibration_slope | 200 | 1.2919 | 1.1862 | 1.4556 | 1.3094 | 0.1058 |
+| mammal_winter | south | insample_deviance_explained | 200 | 0.4775 | 0.2920 | 0.7482 | 0.5098 | 0.1761 |
+| mammal_winter | south | insample_n | 200 | 694.0000 | 678.0000 | 714.0000 | 698.7250 | 42.4394 |
+| mammal_winter | south | insample_prevalence | 200 | 0.3435 | 0.0812 | 0.6126 | 0.3457 | 0.2594 |
+| mammal_winter | south | insample_rmse | 200 | 0.2431 | 0.1326 | 0.3372 | 0.2341 | 0.0843 |
+| mammal_winter | south | insample_spearman | 200 | 0.4984 | 0.4363 | 0.7234 | 0.5604 | 0.1188 |
+| mammal_winter | south | oob_auc | 198 | 0.7111 | 0.6425 | 0.8319 | 0.7344 | 0.0766 |
+| mammal_winter | south | oob_calibration_slope | 198 | 0.5313 | 0.3930 | 0.8446 | 0.5776 | 0.1848 |
+| mammal_winter | south | oob_deviance_explained | 198 | 0.0073 | -0.1182 | 0.2066 | 0.0303 | 0.1266 |
+| mammal_winter | south | oob_n | 200 | 404.0000 | 384.0000 | 420.0000 | 399.2750 | 42.4394 |
+| mammal_winter | south | oob_prevalence | 198 | 0.3300 | 0.0776 | 0.6210 | 0.3467 | 0.2598 |
+| mammal_winter | south | oob_rmse | 198 | 0.3280 | 0.2190 | 0.4375 | 0.3296 | 0.0973 |
+| mammal_winter | south | oob_spearman | 198 | 0.2745 | 0.2217 | 0.3310 | 0.2766 | 0.0424 |
 | mite | north | insample_auc | 200 | 0.8908 | 0.8388 | 0.9127 | 0.8824 | 0.0336 |
 | mite | north | insample_calibration_slope | 200 | 1.2278 | 1.1697 | 1.4382 | 1.2864 | 0.1128 |
 | mite | north | insample_deviance_explained | 200 | 0.3219 | 0.2244 | 0.4135 | 0.3281 | 0.0801 |

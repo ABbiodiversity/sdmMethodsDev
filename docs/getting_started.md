@@ -47,9 +47,33 @@ models or reporting products.
 
 ### Prerequisites
 
-You need R 4.4 or later. Open the repository in VS Code, RStudio or
-Positron so the working directory is the repository root. Every
-path in this guide, and every script, assumes that.
+You need R 4.5 (the lockfile records 4.5.0). Open the repository in
+VS Code, RStudio or Positron so the working directory is the
+repository root. Every path in this guide, and every script,
+assumes that.
+
+### Install the packages
+
+Package versions are pinned with [renv](https://rstudio.github.io/renv/)
+in `renv.lock`, so everyone fits models with the same versions.
+Starting R in the repository root activates the project library
+(through `.Rprofile`). After cloning, install the locked versions
+once:
+
+```r
+install.packages("renv")
+renv::restore()
+```
+
+The first restore takes a while. `sciSpatialR` installs from
+GitHub (`ABbiodiversity/sciSpatialR`, at the locked commit), so it
+needs access to that repository.
+
+If you add or update a package, record it with `renv::snapshot()`
+and commit `renv.lock` with the code that needs it. `hexbin` is
+deliberately left out: the map-comparison scatter uses it when it
+is installed and falls back to square bins otherwise, so installing
+it would change the figures.
 
 
 ### Getting the data
@@ -70,7 +94,7 @@ the test dataset's file index is `lookup/dataset_manifest.csv`.
 The harness reads file locations only from that manifest.
 
 So the one requirement is **read access to the share**, on the
-ABMI network or VPN.0000
+ABMI network or VPN.
 
 Off the network, copy the two published folders to your machine
 and point the harness at them. The variables can also go in your
@@ -264,7 +288,10 @@ runs exp_000's three steps: `01_compare_to_v2.R`,
 
 To rebuild the tables, figures, and report from existing stores
 without refitting, set `fit = FALSE` in the `run_experiment()` call
-in section 2 of `run.R`.
+in section 2 of `run.R`. To continue a fit that stopped part way,
+keep the store version and set `resume = TRUE`: species already
+finished are kept and the rest are fitted (see the
+[harness README](../1_code/harness/README.md)).
 
 ### Step 3: Find the outputs
 
@@ -708,7 +735,7 @@ standard_specs <- function(plant_bootstrap = "spatial_block") {
 
 A new taxon also needs data. The full sequence is in the
 [modules README][modules-add]: v2 scripts into
-`0_data/v2_scripts/`, `_setup/01`, `02`, `07`, and `06` extended,
+`0_data/v2_scripts/`, `_setup/01`, `04`, `03`, and `07` extended,
 candidate formulas spliced into `model_sets.R`, and each
 taxon-specific behaviour recorded in
 [`docs/taxon_quirks.md`][quirks]. Those `_setup/` steps are

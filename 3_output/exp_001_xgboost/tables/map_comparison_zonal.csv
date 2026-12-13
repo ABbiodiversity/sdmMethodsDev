@@ -1,0 +1,322 @@
+baseline,taxon,run,species,scenario,stat,zone_var,zone,n_zone,md_zone,mad_zone,md_contribution,mad_contribution,weighted
+exp_000_parity_v2,bryophyte,bryophyte,Bryum.All,current,median_draw,NrName,Boreal,381955,0.00300067302203421,0.0489155440360118,0.00172410887525321,0.0281056026401553,FALSE
+exp_000_parity_v2,bryophyte,bryophyte,Bryum.All,current,median_draw,NrName,Canadian Shield,9802,-0.0211530823834757,0.0358313250774242,-0.000311904882533641,0.000528337432658474,FALSE
+exp_000_parity_v2,bryophyte,bryophyte,Bryum.All,current,median_draw,NrName,Foothills,66480,0.0252053880100387,0.0449611333547473,0.00252068288335881,0.00449637034822027,FALSE
+exp_000_parity_v2,bryophyte,bryophyte,Bryum.All,current,median_draw,NrName,Grassland,95877,-0.00765182204334746,0.0764696104778026,-0.00110360360858476,0.0110290251906401,FALSE
+exp_000_parity_v2,bryophyte,bryophyte,Bryum.All,current,median_draw,NrName,Parkland,60826,-0.0100321335021598,0.0437098166645246,-0.000917944395742194,0.0039994664382687,FALSE
+exp_000_parity_v2,bryophyte,bryophyte,Bryum.All,current,median_draw,NrName,Rocky Mountain,49822,-0.00329564436915549,0.0323285765398633,-0.000246999066974443,0.00242293383251309,FALSE
+exp_000_parity_v2,bryophyte,bryophyte,Bryum.All,current,median_draw,NsrName,Alpine,15610,-0.00332082037475446,0.0170970592068189,-7.79797973559217e-05,0.00040147465441533,FALSE
+exp_000_parity_v2,bryophyte,bryophyte,Bryum.All,current,median_draw,NsrName,Athabasca Plain,13677,-0.00781046735425701,0.0261420421391118,-0.000160694747901013,0.000537853713564603,FALSE
+exp_000_parity_v2,bryophyte,bryophyte,Bryum.All,current,median_draw,NsrName,Boreal Subarctic,11869,-0.0126956340155361,0.0579937473027556,-0.000226674328752843,0.00103544996064216,FALSE
+exp_000_parity_v2,bryophyte,bryophyte,Bryum.All,current,median_draw,NsrName,Central Mixedwood,168144,0.0177570640715493,0.0492885255836717,0.0044914477380575,0.0124669729102158,FALSE
+exp_000_parity_v2,bryophyte,bryophyte,Bryum.All,current,median_draw,NsrName,Central Parkland,53781,-0.00872155836059311,0.0424261169894615,-0.000705597086161751,0.0034323848201465,FALSE
+exp_000_parity_v2,bryophyte,bryophyte,Bryum.All,current,median_draw,NsrName,Dry Mixedgrass,47112,0.0135205327469714,0.077482029486386,0.000958206604431834,0.00549118838495976,FALSE
+exp_000_parity_v2,bryophyte,bryophyte,Bryum.All,current,median_draw,NsrName,Dry Mixedwood,85378,-0.00439305566098628,0.0400560102820406,-0.000564217428528836,0.00514455105114321,FALSE
+exp_000_parity_v2,bryophyte,bryophyte,Bryum.All,current,median_draw,NsrName,Foothills Fescue,13655,-0.0590101188492802,0.0779960589295856,-0.00121213783713107,0.0016021315669119,FALSE
+exp_000_parity_v2,bryophyte,bryophyte,Bryum.All,current,median_draw,NsrName,Foothills Parkland,3930,-0.00803224039770513,0.0574942397665908,-4.74857238575327e-05,0.000339899636686065,FALSE
+exp_000_parity_v2,bryophyte,bryophyte,Bryum.All,current,median_draw,NsrName,Kazan Uplands,9802,-0.0211530823834757,0.0358313250774242,-0.000311904882533641,0.000528337432658474,FALSE
+exp_000_parity_v2,bryophyte,bryophyte,Bryum.All,current,median_draw,NsrName,Lower Boreal Highlands,55697,0.00155290248629675,0.0567753815618228,0.000130109738190917,0.00475691815544337,FALSE
+exp_000_parity_v2,bryophyte,bryophyte,Bryum.All,current,median_draw,NsrName,Lower Foothills,44949,0.0275157695751907,0.0464572320269643,0.00186052500990617,0.00314128383147655,FALSE
+exp_000_parity_v2,bryophyte,bryophyte,Bryum.All,current,median_draw,NsrName,Mixedgrass,20141,-0.0336375054083148,0.0759887060015476,-0.00101915120964927,0.00230231049244266,FALSE
+exp_000_parity_v2,bryophyte,bryophyte,Bryum.All,current,median_draw,NsrName,Montane,8804,-0.00434094103718682,0.0381451043739461,-5.74907183193275e-05,0.000505187569247673,FALSE
+exp_000_parity_v2,bryophyte,bryophyte,Bryum.All,current,median_draw,NsrName,Northern Fescue,14969,0.00752642718220594,0.0725378287365202,0.000169478833763724,0.00163339474632571,FALSE
+exp_000_parity_v2,bryophyte,bryophyte,Bryum.All,current,median_draw,NsrName,Northern Mixedwood,29803,-0.0173419781742072,0.0587469786527081,-0.000777485740048161,0.00263377901382248,FALSE
+exp_000_parity_v2,bryophyte,bryophyte,Bryum.All,current,median_draw,NsrName,Peace River Parkland,3115,-0.035182573819688,0.0484821664023861,-0.000164861585722903,0.000227181981436112,FALSE
+exp_000_parity_v2,bryophyte,bryophyte,Bryum.All,current,median_draw,NsrName,Peace-Athabasca Delta,5529,-0.0356864670587763,0.0407050523600774,-0.000296813711325218,0.000338554602246922,FALSE
+exp_000_parity_v2,bryophyte,bryophyte,Bryum.All,current,median_draw,NsrName,Subalpine,25408,-0.0029179763388994,0.0396709598253475,-0.000111528551299196,0.00151627160885013,FALSE
+exp_000_parity_v2,bryophyte,bryophyte,Bryum.All,current,median_draw,NsrName,Upper Boreal Highlands,11858,-0.0488599870671828,0.0667970456626156,-0.000871562644439143,0.00119152323307785,FALSE
+exp_000_parity_v2,bryophyte,bryophyte,Bryum.All,current,median_draw,NsrName,Upper Foothills,21531,0.0203821405541831,0.0418378163133878,0.00066015787345263,0.00135508651674367,FALSE
+exp_000_parity_v2,bryophyte,bryophyte,Bryum.All,current,median_draw,LufName,Lower Athabasca,93659,-0.0054826082023861,0.0446888762771333,-0.000772450292927815,0.00629626161429208,FALSE
+exp_000_parity_v2,bryophyte,bryophyte,Bryum.All,current,median_draw,LufName,Lower Peace,192597,0.000426626317523444,0.0533499670169511,0.000123603558681247,0.0154567252604146,FALSE
+exp_000_parity_v2,bryophyte,bryophyte,Bryum.All,current,median_draw,LufName,North Saskatchewan,86075,0.00213048631556486,0.039329711185335,0.000275860548004015,0.00509250662684947,FALSE
+exp_000_parity_v2,bryophyte,bryophyte,Bryum.All,current,median_draw,LufName,Red Deer,50404,0.000617213054000043,0.0600777018077355,4.67987140868735e-05,0.00455524906946712,FALSE
+exp_000_parity_v2,bryophyte,bryophyte,Bryum.All,current,median_draw,LufName,South Saskatchewan,84230,-0.0120992960847913,0.0693757557431557,-0.00153306553205805,0.00879039401507006,FALSE
+exp_000_parity_v2,bryophyte,bryophyte,Bryum.All,current,median_draw,LufName,Upper Athabasca,83233,0.018486243849741,0.0425561805466587,0.00231461114556111,0.00532834093320624,FALSE
+exp_000_parity_v2,bryophyte,bryophyte,Bryum.All,current,median_draw,LufName,Upper Peace,74564,0.0107784596929451,0.0451316586289524,0.00120898166342956,0.00506225836315735,FALSE
+exp_000_parity_v2,bryophyte,bryophyte,Ceratodon.purpureus,current,median_draw,NrName,Boreal,381955,-0.00672268300315278,0.0587832709924015,-0.00386267925433346,0.0337753425615524,FALSE
+exp_000_parity_v2,bryophyte,bryophyte,Ceratodon.purpureus,current,median_draw,NrName,Canadian Shield,9802,-0.0161871856302697,0.0883278744294353,-0.000238682105096115,0.00130240571085189,FALSE
+exp_000_parity_v2,bryophyte,bryophyte,Ceratodon.purpureus,current,median_draw,NrName,Foothills,66480,0.0520538889326458,0.0596719178399219,0.00520568645055266,0.00596753288845934,FALSE
+exp_000_parity_v2,bryophyte,bryophyte,Ceratodon.purpureus,current,median_draw,NrName,Grassland,95877,0.00224919554146975,0.0697901495640652,0.000324395980711135,0.010065662853403,FALSE
+exp_000_parity_v2,bryophyte,bryophyte,Ceratodon.purpureus,current,median_draw,NrName,Parkland,60826,-0.00662208084224016,0.0472103146816219,-0.000605923156423051,0.00431976346545731,FALSE
+exp_000_parity_v2,bryophyte,bryophyte,Ceratodon.purpureus,current,median_draw,NrName,Rocky Mountain,49822,0.0330776018311573,0.0607213968725475,0.00247907112384871,0.00455089405679636,FALSE
+exp_000_parity_v2,bryophyte,bryophyte,Ceratodon.purpureus,current,median_draw,NsrName,Alpine,15610,-0.000714839229737534,0.0194764767566071,-1.67859179318356e-05,0.000457348347484718,FALSE
+exp_000_parity_v2,bryophyte,bryophyte,Ceratodon.purpureus,current,median_draw,NsrName,Athabasca Plain,13677,-0.0560897724479239,0.0881692165515645,-0.00115400672386547,0.00181401821219587,FALSE
+exp_000_parity_v2,bryophyte,bryophyte,Ceratodon.purpureus,current,median_draw,NsrName,Boreal Subarctic,11869,-0.0541861479290856,0.070615074909096,-0.000967467138269511,0.00126079758484399,FALSE
+exp_000_parity_v2,bryophyte,bryophyte,Ceratodon.purpureus,current,median_draw,NsrName,Central Mixedwood,168144,0.000113657006619259,0.0558001807682408,2.87482493298184e-05,0.0141140221539364,FALSE
+exp_000_parity_v2,bryophyte,bryophyte,Ceratodon.purpureus,current,median_draw,NsrName,Central Parkland,53781,-0.00310832138043406,0.0464567753712868,-0.000251471402037307,0.00375847571949536,FALSE
+exp_000_parity_v2,bryophyte,bryophyte,Ceratodon.purpureus,current,median_draw,NsrName,Dry Mixedgrass,47112,0.000419609574135186,0.0630189737189187,2.97379306528606e-05,0.00446618472452652,FALSE
+exp_000_parity_v2,bryophyte,bryophyte,Ceratodon.purpureus,current,median_draw,NsrName,Dry Mixedwood,85378,-0.0201728287926813,0.0452533374606039,-0.00259087579714476,0.00581206423608967,FALSE
+exp_000_parity_v2,bryophyte,bryophyte,Ceratodon.purpureus,current,median_draw,NsrName,Foothills Fescue,13655,-0.0148951525504555,0.069965502915834,-0.000305964101552841,0.00143717442079378,FALSE
+exp_000_parity_v2,bryophyte,bryophyte,Ceratodon.purpureus,current,median_draw,NsrName,Foothills Parkland,3930,-0.0110120440329052,0.0456331789836564,-6.51019959764812e-05,0.000269778346845592,FALSE
+exp_000_parity_v2,bryophyte,bryophyte,Ceratodon.purpureus,current,median_draw,NsrName,Kazan Uplands,9802,-0.0161871856302697,0.0883278744294353,-0.000238682105096115,0.00130240571085189,FALSE
+exp_000_parity_v2,bryophyte,bryophyte,Ceratodon.purpureus,current,median_draw,NsrName,Lower Boreal Highlands,55697,0.00990420872734594,0.0613858581271551,0.000829822874182018,0.00514320635070621,FALSE
+exp_000_parity_v2,bryophyte,bryophyte,Ceratodon.purpureus,current,median_draw,NsrName,Lower Foothills,44949,0.0450298232052526,0.052605203915132,0.00304476718472611,0.00355698928455788,FALSE
+exp_000_parity_v2,bryophyte,bryophyte,Ceratodon.purpureus,current,median_draw,NsrName,Mixedgrass,20141,-0.00616606649085068,0.0584637808228452,-0.000186819862134453,0.00177133923051096,FALSE
+exp_000_parity_v2,bryophyte,bryophyte,Ceratodon.purpureus,current,median_draw,NsrName,Montane,8804,0.0281656850430651,0.0673960243639155,0.000373021759846599,0.000892582004536831,FALSE
+exp_000_parity_v2,bryophyte,bryophyte,Ceratodon.purpureus,current,median_draw,NsrName,Northern Fescue,14969,0.0349697059216736,0.106180929122822,0.000787442013745569,0.00239096447757172,FALSE
+exp_000_parity_v2,bryophyte,bryophyte,Ceratodon.purpureus,current,median_draw,NsrName,Northern Mixedwood,29803,-0.00592681850388049,0.0892385738433527,-0.000265714604431586,0.00400079609883453,FALSE
+exp_000_parity_v2,bryophyte,bryophyte,Ceratodon.purpureus,current,median_draw,NsrName,Peace River Parkland,3115,-0.0617491891170664,0.0622100710033421,-0.000289349758409268,0.000291509399116391,FALSE
+exp_000_parity_v2,bryophyte,bryophyte,Ceratodon.purpureus,current,median_draw,NsrName,Peace-Athabasca Delta,5529,0.0290247520073273,0.0419212855993022,0.000241406479083511,0.000348670333259937,FALSE
+exp_000_parity_v2,bryophyte,bryophyte,Ceratodon.purpureus,current,median_draw,NsrName,Subalpine,25408,0.0555407835205049,0.0837483876855136,0.00212283528193397,0.00320096370477484,FALSE
+exp_000_parity_v2,bryophyte,bryophyte,Ceratodon.purpureus,current,median_draw,NsrName,Upper Boreal Highlands,11858,0.000863742498532146,0.0718561635844761,1.54074067825691e-05,0.00128176759168653,FALSE
+exp_000_parity_v2,bryophyte,bryophyte,Ceratodon.purpureus,current,median_draw,NsrName,Upper Foothills,21531,0.0667176170632751,0.0744246800992382,0.00216091926582653,0.00241054360390139,FALSE
+exp_000_parity_v2,bryophyte,bryophyte,Ceratodon.purpureus,current,median_draw,LufName,Lower Athabasca,93659,-0.0228230057103889,0.0680380467047656,-0.00321555668318783,0.0095859501841586,FALSE
+exp_000_parity_v2,bryophyte,bryophyte,Ceratodon.purpureus,current,median_draw,LufName,Lower Peace,192597,-0.0062860573511259,0.0655692770737434,-0.00182121689816024,0.0189969433520143,FALSE
+exp_000_parity_v2,bryophyte,bryophyte,Ceratodon.purpureus,current,median_draw,LufName,North Saskatchewan,86075,0.0177439665169449,0.04766886889785,0.00229753192563057,0.00617228104251212,FALSE
+exp_000_parity_v2,bryophyte,bryophyte,Ceratodon.purpureus,current,median_draw,LufName,Red Deer,50404,0.00794470586290504,0.072648428949525,0.000602388455287555,0.00550839460253723,FALSE
+exp_000_parity_v2,bryophyte,bryophyte,Ceratodon.purpureus,current,median_draw,LufName,South Saskatchewan,84230,0.000299327228202374,0.0600109880252338,3.79268556738892e-05,0.00760381237400068,FALSE
+exp_000_parity_v2,bryophyte,bryophyte,Ceratodon.purpureus,current,median_draw,LufName,Upper Athabasca,83233,0.0319107353775534,0.0495273474820104,0.00399545436965396,0.00620118134455665,FALSE
+exp_000_parity_v2,bryophyte,bryophyte,Ceratodon.purpureus,current,median_draw,LufName,Upper Peace,74564,0.0125290663509116,0.0527166379249682,0.00140534101436209,0.00591303863674116,FALSE
+exp_000_parity_v2,lichen,lichen,Cladonia.chlorophaea,current,median_draw,NrName,Boreal,381955,-0.0273134566095652,0.0685896329474859,-0.0156936036044577,0.0394098237451253,FALSE
+exp_000_parity_v2,lichen,lichen,Cladonia.chlorophaea,current,median_draw,NrName,Canadian Shield,9802,0.0385740815803914,0.0854490410798412,0.000568779725151252,0.00125995694799733,FALSE
+exp_000_parity_v2,lichen,lichen,Cladonia.chlorophaea,current,median_draw,NrName,Foothills,66480,-0.0682872277737751,0.0909641314332547,-0.00682911312981273,0.00909693312446074,FALSE
+exp_000_parity_v2,lichen,lichen,Cladonia.chlorophaea,current,median_draw,NrName,Grassland,95877,0.00581558310994243,0.0480131488431176,0.000838767351069933,0.00692481921594734,FALSE
+exp_000_parity_v2,lichen,lichen,Cladonia.chlorophaea,current,median_draw,NrName,Parkland,60826,-0.0242956310581705,0.0291695122412748,-0.00222306036558088,0.00266902252473484,FALSE
+exp_000_parity_v2,lichen,lichen,Cladonia.chlorophaea,current,median_draw,NrName,Rocky Mountain,49822,-0.068205570276422,0.0784077405406444,-0.00511181132843318,0.00587643464761221,FALSE
+exp_000_parity_v2,lichen,lichen,Cladonia.chlorophaea,current,median_draw,NsrName,Alpine,15610,-0.022909995608431,0.0248840715155312,-0.000537974540433431,0.000584329965246872,FALSE
+exp_000_parity_v2,lichen,lichen,Cladonia.chlorophaea,current,median_draw,NsrName,Athabasca Plain,13677,0.0523424439334355,0.0769890611283638,0.00107690813505826,0.00158399455602551,FALSE
+exp_000_parity_v2,lichen,lichen,Cladonia.chlorophaea,current,median_draw,NsrName,Boreal Subarctic,11869,-0.0116857427847533,0.0821194386387457,-0.000208643215334566,0.00146620236596447,FALSE
+exp_000_parity_v2,lichen,lichen,Cladonia.chlorophaea,current,median_draw,NsrName,Central Mixedwood,168144,-0.0261855019568184,0.0667007115545733,-0.00662332540221505,0.0168711876485602,FALSE
+exp_000_parity_v2,lichen,lichen,Cladonia.chlorophaea,current,median_draw,NsrName,Central Parkland,53781,-0.0237180073591548,0.0280616723951814,-0.00191884938336232,0.00227026334701028,FALSE
+exp_000_parity_v2,lichen,lichen,Cladonia.chlorophaea,current,median_draw,NsrName,Dry Mixedgrass,47112,0.0125733589081922,0.0535495809399539,0.000891079942720478,0.00379508434182927,FALSE
+exp_000_parity_v2,lichen,lichen,Cladonia.chlorophaea,current,median_draw,NsrName,Dry Mixedwood,85378,-0.0271586512043203,0.0429399600396605,-0.0034880924639532,0.00551494806903243,FALSE
+exp_000_parity_v2,lichen,lichen,Cladonia.chlorophaea,current,median_draw,NsrName,Foothills Fescue,13655,-0.0148784008515592,0.0396285513662709,-0.000305620001787168,0.000814017451217772,FALSE
+exp_000_parity_v2,lichen,lichen,Cladonia.chlorophaea,current,median_draw,NsrName,Foothills Parkland,3930,-0.0311839799229067,0.0459276229958085,-0.000184356267501787,0.000271519067536242,FALSE
+exp_000_parity_v2,lichen,lichen,Cladonia.chlorophaea,current,median_draw,NsrName,Kazan Uplands,9802,0.0385740815803914,0.0854490410798412,0.000568779725151252,0.00125995694799733,FALSE
+exp_000_parity_v2,lichen,lichen,Cladonia.chlorophaea,current,median_draw,NsrName,Lower Boreal Highlands,55697,-0.0645639432940288,0.0913160542411402,-0.00540948181401392,0.00765090404245247,FALSE
+exp_000_parity_v2,lichen,lichen,Cladonia.chlorophaea,current,median_draw,NsrName,Lower Foothills,44949,-0.0516611167169874,0.0769041177658136,-0.00349315324177956,0.00520000118757624,FALSE
+exp_000_parity_v2,lichen,lichen,Cladonia.chlorophaea,current,median_draw,NsrName,Mixedgrass,20141,-0.0157029158638203,0.03821059145256,-0.000475767911543085,0.0011577068521456,FALSE
+exp_000_parity_v2,lichen,lichen,Cladonia.chlorophaea,current,median_draw,NsrName,Montane,8804,-0.103027313421624,0.114269833813521,-0.00136447701186888,0.00151337112665019,FALSE
+exp_000_parity_v2,lichen,lichen,Cladonia.chlorophaea,current,median_draw,NsrName,Northern Fescue,14969,0.0323776851486699,0.0514263760462366,0.000729075321679698,0.00115801057075482,FALSE
+exp_000_parity_v2,lichen,lichen,Cladonia.chlorophaea,current,median_draw,NsrName,Northern Mixedwood,29803,0.0189762225257048,0.0808991609865417,0.000850753141625997,0.00362691864890277,FALSE
+exp_000_parity_v2,lichen,lichen,Cladonia.chlorophaea,current,median_draw,NsrName,Peace River Parkland,3115,-0.0255778041298714,0.0271538973126797,-0.00011985471471677,0.000127240110188304,FALSE
+exp_000_parity_v2,lichen,lichen,Cladonia.chlorophaea,current,median_draw,NsrName,Peace-Athabasca Delta,5529,-0.0467646295692572,0.0757737372078446,-0.000388953696042228,0.000630230056805553,FALSE
+exp_000_parity_v2,lichen,lichen,Cladonia.chlorophaea,current,median_draw,NsrName,Subalpine,25408,-0.0839680582297084,0.0988648644507393,-0.00320935977613105,0.00377873355571526,FALSE
+exp_000_parity_v2,lichen,lichen,Cladonia.chlorophaea,current,median_draw,NsrName,Upper Boreal Highlands,11858,-0.0842455096744696,0.115788913251022,-0.00150276828958313,0.00206543835738297,FALSE
+exp_000_parity_v2,lichen,lichen,Cladonia.chlorophaea,current,median_draw,NsrName,Upper Foothills,21531,-0.102996580144382,0.120316393489722,-0.00333595988803315,0.00389693193688448,FALSE
+exp_000_parity_v2,lichen,lichen,Cladonia.chlorophaea,current,median_draw,LufName,Lower Athabasca,93659,-0.0123036982164495,0.0769932861234198,-0.00173348066113051,0.0108476630508864,FALSE
+exp_000_parity_v2,lichen,lichen,Cladonia.chlorophaea,current,median_draw,LufName,Lower Peace,192597,-0.0271275538002351,0.0753237368082978,-0.00785948276114442,0.0218230370238788,FALSE
+exp_000_parity_v2,lichen,lichen,Cladonia.chlorophaea,current,median_draw,LufName,North Saskatchewan,86075,-0.0373983892421949,0.0470920629168838,-0.0048424343660166,0.00609759480170463,FALSE
+exp_000_parity_v2,lichen,lichen,Cladonia.chlorophaea,current,median_draw,LufName,Red Deer,50404,0.0210097308617334,0.0557802886851706,0.00159301294952902,0.00422940792477208,FALSE
+exp_000_parity_v2,lichen,lichen,Cladonia.chlorophaea,current,median_draw,LufName,South Saskatchewan,84230,-0.0274874041949421,0.0462750968798363,-0.00348284657567667,0.00586337878848162,FALSE
+exp_000_parity_v2,lichen,lichen,Cladonia.chlorophaea,current,median_draw,LufName,Upper Athabasca,83233,-0.042251767434378,0.0661954955713414,-0.00529022621459347,0.00828815377968274,FALSE
+exp_000_parity_v2,lichen,lichen,Cladonia.chlorophaea,current,median_draw,LufName,Upper Peace,74564,-0.0609325082464664,0.072104931074022,-0.00683458372303098,0.00808775483647287,FALSE
+exp_000_parity_v2,lichen,lichen,Physcia.adscendens,current,median_draw,NrName,Boreal,381955,-0.0107699668802656,0.0494801017860432,-0.00618814357582389,0.0284299828776135,FALSE
+exp_000_parity_v2,lichen,lichen,Physcia.adscendens,current,median_draw,NrName,Canadian Shield,9802,0.0129615203422273,0.0256122745462544,0.000191119261321363,0.000377656236521319,FALSE
+exp_000_parity_v2,lichen,lichen,Physcia.adscendens,current,median_draw,NrName,Foothills,66480,-0.0392440848563988,0.0651873221057678,-0.00392463281784066,0.0065191048429234,FALSE
+exp_000_parity_v2,lichen,lichen,Physcia.adscendens,current,median_draw,NrName,Grassland,95877,-0.0251993968487725,0.0604674174575544,-0.00363444747393768,0.00872106796654735,FALSE
+exp_000_parity_v2,lichen,lichen,Physcia.adscendens,current,median_draw,NrName,Parkland,60826,-0.050804381838679,0.0588389203005107,-0.00464862210794162,0.00538378572511495,FALSE
+exp_000_parity_v2,lichen,lichen,Physcia.adscendens,current,median_draw,NrName,Rocky Mountain,49822,0.000724120329211485,0.0300697504455618,5.42707360558735e-05,0.00225364131328021,FALSE
+exp_000_parity_v2,lichen,lichen,Physcia.adscendens,current,median_draw,NsrName,Alpine,15610,-0.00890644587916726,0.0131893095986421,-0.000209141948808447,0.000309712532958868,FALSE
+exp_000_parity_v2,lichen,lichen,Physcia.adscendens,current,median_draw,NsrName,Athabasca Plain,13677,0.00563775480595284,0.0284291226210824,0.000115992750008299,0.000584908749429938,FALSE
+exp_000_parity_v2,lichen,lichen,Physcia.adscendens,current,median_draw,NsrName,Boreal Subarctic,11869,-0.0111629110086433,0.0177875039995064,-0.000199308309984005,0.000317587174011363,FALSE
+exp_000_parity_v2,lichen,lichen,Physcia.adscendens,current,median_draw,NsrName,Central Mixedwood,168144,-0.00343455817699258,0.0489993114863817,-0.000868732493903442,0.0123938194881268,FALSE
+exp_000_parity_v2,lichen,lichen,Physcia.adscendens,current,median_draw,NsrName,Central Parkland,53781,-0.0492432914132892,0.0540778274832536,-0.00398391222046102,0.00437503894608425,FALSE
+exp_000_parity_v2,lichen,lichen,Physcia.adscendens,current,median_draw,NsrName,Dry Mixedgrass,47112,-0.013473811003482,0.062299910024041,-0.000954895412186684,0.0044152243375112,FALSE
+exp_000_parity_v2,lichen,lichen,Physcia.adscendens,current,median_draw,NsrName,Dry Mixedwood,85378,-0.0449878409356294,0.0691785134114396,-0.00577796547245807,0.00888486874707323,FALSE
+exp_000_parity_v2,lichen,lichen,Physcia.adscendens,current,median_draw,NsrName,Foothills Fescue,13655,-0.0395969635669674,0.0561114882938687,-0.000813368600351614,0.00115259652725754,FALSE
+exp_000_parity_v2,lichen,lichen,Physcia.adscendens,current,median_draw,NsrName,Foothills Parkland,3930,0.011310594575418,0.0467884066150802,6.68669940240155e-05,0.000276607925840023,FALSE
+exp_000_parity_v2,lichen,lichen,Physcia.adscendens,current,median_draw,NsrName,Kazan Uplands,9802,0.0129615203422273,0.0256122745462544,0.000191119261321363,0.000377656236521319,FALSE
+exp_000_parity_v2,lichen,lichen,Physcia.adscendens,current,median_draw,NsrName,Lower Boreal Highlands,55697,-0.0112658040828077,0.0440287577010273,-0.000943903968638613,0.00368894388920262,FALSE
+exp_000_parity_v2,lichen,lichen,Physcia.adscendens,current,median_draw,NsrName,Lower Foothills,44949,-0.0387481890498454,0.0654957908158269,-0.0026200239327782,0.00442860798508429,FALSE
+exp_000_parity_v2,lichen,lichen,Physcia.adscendens,current,median_draw,NsrName,Mixedgrass,20141,-0.0299814747249936,0.047661463113974,-0.000908380566933873,0.00144404994355657,FALSE
+exp_000_parity_v2,lichen,lichen,Physcia.adscendens,current,median_draw,NsrName,Montane,8804,-0.00779074503582172,0.0520417861938858,-0.000103179362381385,0.000689232967063355,FALSE
+exp_000_parity_v2,lichen,lichen,Physcia.adscendens,current,median_draw,NsrName,Northern Fescue,14969,-0.0425353041439423,0.0759041566767292,-0.000957802894465497,0.00170919715822198,FALSE
+exp_000_parity_v2,lichen,lichen,Physcia.adscendens,current,median_draw,NsrName,Northern Mixedwood,29803,0.0255534377179138,0.0348136186038468,0.0011456267119766,0.00156078457440475,FALSE
+exp_000_parity_v2,lichen,lichen,Physcia.adscendens,current,median_draw,NsrName,Peace River Parkland,3115,-0.156123438492064,0.156243367038435,-0.000731576881504626,0.000732138853190654,FALSE
+exp_000_parity_v2,lichen,lichen,Physcia.adscendens,current,median_draw,NsrName,Peace-Athabasca Delta,5529,0.0167371470047496,0.0391666410766531,0.000139207243779368,0.000325759231894745,FALSE
+exp_000_parity_v2,lichen,lichen,Physcia.adscendens,current,median_draw,NsrName,Subalpine,25408,0.00959132802704466,0.0328272236387358,0.000366592047245707,0.00125469581325798,FALSE
+exp_000_parity_v2,lichen,lichen,Physcia.adscendens,current,median_draw,NsrName,Upper Boreal Highlands,11858,0.0112647370507081,0.0377459590642624,0.000200939963396368,0.000673311023470089,FALSE
+exp_000_parity_v2,lichen,lichen,Physcia.adscendens,current,median_draw,NsrName,Upper Foothills,21531,-0.0402793373114058,0.0645433501560934,-0.00130460888506244,0.00209049685783912,FALSE
+exp_000_parity_v2,lichen,lichen,Physcia.adscendens,current,median_draw,LufName,Lower Athabasca,93659,-0.0107116065056024,0.0452290922503613,-0.00150916922704398,0.00637237319683825,FALSE
+exp_000_parity_v2,lichen,lichen,Physcia.adscendens,current,median_draw,LufName,Lower Peace,192597,0.000266406709214179,0.0414027159437246,7.71842147633637e-05,0.0119953289788128,FALSE
+exp_000_parity_v2,lichen,lichen,Physcia.adscendens,current,median_draw,LufName,North Saskatchewan,86075,-0.0318347053543762,0.0477004195519428,-0.00412203504920247,0.00617636629791336,FALSE
+exp_000_parity_v2,lichen,lichen,Physcia.adscendens,current,median_draw,LufName,Red Deer,50404,-0.03591204112148,0.0654277033025314,-0.00272294523556864,0.00496090022784214,FALSE
+exp_000_parity_v2,lichen,lichen,Physcia.adscendens,current,median_draw,LufName,South Saskatchewan,84230,-0.0169236030502364,0.0510780048139556,-0.0021443390039163,0.00647194085323691,FALSE
+exp_000_parity_v2,lichen,lichen,Physcia.adscendens,current,median_draw,LufName,Upper Athabasca,83233,-0.0106169370922722,0.0568762174696814,-0.00132931714658945,0.00712131290394757,FALSE
+exp_000_parity_v2,lichen,lichen,Physcia.adscendens,current,median_draw,LufName,Upper Peace,74564,-0.0570565796126385,0.0765560091309424,-0.00639983453060911,0.00858701650340963,FALSE
+exp_000_parity_v2,mite,mite,Ceratozetes.gracilis,current,median_draw,NrName,Boreal,381955,0.00788954964488813,0.0687878926088516,0.00453313055591813,0.0395237386033105,FALSE
+exp_000_parity_v2,mite,mite,Ceratozetes.gracilis,current,median_draw,NrName,Canadian Shield,9802,0.000650171258039364,0.024080860935092,9.58685765928535e-06,0.000355075348599606,FALSE
+exp_000_parity_v2,mite,mite,Ceratozetes.gracilis,current,median_draw,NrName,Foothills,66480,0.0214928709856406,0.0699345958254634,0.00214940995894078,0.00699385935188355,FALSE
+exp_000_parity_v2,mite,mite,Ceratozetes.gracilis,current,median_draw,NrName,Grassland,95877,-0.012350178415608,0.0157285828425688,-0.00178123607539728,0.00226849509628555,FALSE
+exp_000_parity_v2,mite,mite,Ceratozetes.gracilis,current,median_draw,NrName,Parkland,60826,-0.0275680471192898,0.0530132834609014,-0.00252248779875794,0.00485073752680326,FALSE
+exp_000_parity_v2,mite,mite,Ceratozetes.gracilis,current,median_draw,NrName,Rocky Mountain,49822,-0.0226012766629928,0.0321422887978508,-0.00169390068310708,0.00240897210202527,FALSE
+exp_000_parity_v2,mite,mite,Ceratozetes.gracilis,current,median_draw,NsrName,Alpine,15610,-0.012387368863074,0.0124478926962067,-0.00029088128977376,0.000292302515769232,FALSE
+exp_000_parity_v2,mite,mite,Ceratozetes.gracilis,current,median_draw,NsrName,Athabasca Plain,13677,0.0104926607134761,0.0214793752349621,0.000215878947018952,0.000441922695774693,FALSE
+exp_000_parity_v2,mite,mite,Ceratozetes.gracilis,current,median_draw,NsrName,Boreal Subarctic,11869,-0.00484532382975776,0.011944635061976,-8.65108843998226e-05,0.000213265610174157,FALSE
+exp_000_parity_v2,mite,mite,Ceratozetes.gracilis,current,median_draw,NsrName,Central Mixedwood,168144,0.00135707520939266,0.0704337826413244,0.000343256765591475,0.0178154255935851,FALSE
+exp_000_parity_v2,mite,mite,Ceratozetes.gracilis,current,median_draw,NsrName,Central Parkland,53781,-0.0339856327374282,0.0498401205536543,-0.00274952737107661,0.00403219727285266,FALSE
+exp_000_parity_v2,mite,mite,Ceratozetes.gracilis,current,median_draw,NsrName,Dry Mixedgrass,47112,-0.00917373496577036,0.00956117789898319,-0.000650146972461382,0.00067760523793011,FALSE
+exp_000_parity_v2,mite,mite,Ceratozetes.gracilis,current,median_draw,NsrName,Dry Mixedwood,85378,-0.00333709640687967,0.0902030927028,-0.000428596425527591,0.0115851382130442,FALSE
+exp_000_parity_v2,mite,mite,Ceratozetes.gracilis,current,median_draw,NsrName,Foothills Fescue,13655,-0.0124897777728418,0.0166953531029916,-0.000256554850439939,0.000342942356243815,FALSE
+exp_000_parity_v2,mite,mite,Ceratozetes.gracilis,current,median_draw,NsrName,Foothills Parkland,3930,-0.00250518598616395,0.040809183273433,-1.48103846574027e-05,0.000241259413541375,FALSE
+exp_000_parity_v2,mite,mite,Ceratozetes.gracilis,current,median_draw,NsrName,Kazan Uplands,9802,0.000650171258039364,0.024080860935092,9.58685765928535e-06,0.000355075348599606,FALSE
+exp_000_parity_v2,mite,mite,Ceratozetes.gracilis,current,median_draw,NsrName,Lower Boreal Highlands,55697,0.0206499625794606,0.0643153015017001,0.00173015450008908,0.00538864939292587,FALSE
+exp_000_parity_v2,mite,mite,Ceratozetes.gracilis,current,median_draw,NsrName,Lower Foothills,44949,0.0450488622354535,0.081634436847199,0.00304605454075504,0.00551984966325504,FALSE
+exp_000_parity_v2,mite,mite,Ceratozetes.gracilis,current,median_draw,NsrName,Mixedgrass,20141,-0.00737831890225541,0.00882932924989875,-0.000223548760323734,0.00026751156116356,FALSE
+exp_000_parity_v2,mite,mite,Ceratozetes.gracilis,current,median_draw,NsrName,Montane,8804,-0.00995253817520927,0.0582933978228703,-0.00013180979973967,0.000772028296491903,FALSE
+exp_000_parity_v2,mite,mite,Ceratozetes.gracilis,current,median_draw,NsrName,Northern Fescue,14969,-0.0289097747175764,0.0435404206678146,-0.000650985492172238,0.000980435940948063,FALSE
+exp_000_parity_v2,mite,mite,Ceratozetes.gracilis,current,median_draw,NsrName,Northern Mixedwood,29803,0.0560401058062058,0.0670508837866843,0.00251242290224524,0.00300606456069172,FALSE
+exp_000_parity_v2,mite,mite,Ceratozetes.gracilis,current,median_draw,NsrName,Peace River Parkland,3115,0.0516124112678452,0.123195623124279,0.000241849956976087,0.000577280840409241,FALSE
+exp_000_parity_v2,mite,mite,Ceratozetes.gracilis,current,median_draw,NsrName,Peace-Athabasca Delta,5529,-0.0144975104480424,0.0266257257897321,-0.000120579598814653,0.000221453148482357,FALSE
+exp_000_parity_v2,mite,mite,Ceratozetes.gracilis,current,median_draw,NsrName,Subalpine,25408,-0.0332592817953597,0.0351805113769754,-0.00127120959359365,0.00134464128976414,FALSE
+exp_000_parity_v2,mite,mite,Ceratozetes.gracilis,current,median_draw,NsrName,Upper Boreal Highlands,11858,0.0205799478601044,0.0477531759509496,0.000367104349714813,0.000851819388632864,FALSE
+exp_000_parity_v2,mite,mite,Ceratozetes.gracilis,current,median_draw,NsrName,Upper Foothills,21531,-0.0276835839253179,0.045509527129816,-0.000896644581814273,0.00147400968862852,FALSE
+exp_000_parity_v2,mite,mite,Ceratozetes.gracilis,current,median_draw,LufName,Lower Athabasca,93659,0.00652921654504698,0.053946361909143,0.000919908015789944,0.00760055826002152,FALSE
+exp_000_parity_v2,mite,mite,Ceratozetes.gracilis,current,median_draw,LufName,Lower Peace,192597,0.0133304063449378,0.0663502506824513,0.00386212850736952,0.0192232095557329,FALSE
+exp_000_parity_v2,mite,mite,Ceratozetes.gracilis,current,median_draw,LufName,North Saskatchewan,86075,-0.0211404939819654,0.0569895144866809,-0.00273732255979985,0.00737914089469774,FALSE
+exp_000_parity_v2,mite,mite,Ceratozetes.gracilis,current,median_draw,LufName,Red Deer,50404,-0.0177497157426239,0.0329428861937738,-0.00134583004487503,0.00249781611420475,FALSE
+exp_000_parity_v2,mite,mite,Ceratozetes.gracilis,current,median_draw,LufName,South Saskatchewan,84230,-0.00915667987111771,0.0174406228152535,-0.00116021545386807,0.00220984902826697,FALSE
+exp_000_parity_v2,mite,mite,Ceratozetes.gracilis,current,median_draw,LufName,Upper Athabasca,83233,0.00216285293981101,0.0660715265343614,0.00027080479741515,0.00827263196156595,FALSE
+exp_000_parity_v2,mite,mite,Ceratozetes.gracilis,current,median_draw,LufName,Upper Peace,74564,0.00789032262030126,0.0821785072769837,0.000885029553223774,0.00921767221441811,FALSE
+exp_000_parity_v2,mite,mite,Trhypochthonius.tectorum,current,median_draw,NrName,Grassland,95877,-0.00131352034446638,0.0520945971659665,-0.000803662916896315,0.0318735039691733,FALSE
+exp_000_parity_v2,mite,mite,Trhypochthonius.tectorum,current,median_draw,NrName,Parkland,60826,-0.0226025377899799,0.0363507614111673,-0.00877342465436728,0.0141099494814755,FALSE
+exp_000_parity_v2,mite,mite,Trhypochthonius.tectorum,current,median_draw,NsrName,Central Parkland,53781,-0.0207742312139633,0.0362559284683729,-0.00712978646814776,0.0124431573674886,FALSE
+exp_000_parity_v2,mite,mite,Trhypochthonius.tectorum,current,median_draw,NsrName,Dry Mixedgrass,47112,0.0150089336095487,0.0685132038572206,0.00451236338942496,0.0205981637883217,FALSE
+exp_000_parity_v2,mite,mite,Trhypochthonius.tectorum,current,median_draw,NsrName,Foothills Fescue,13655,-0.0286013232235713,0.0314197727082357,-0.00249230115963234,0.00273789905956465,FALSE
+exp_000_parity_v2,mite,mite,Trhypochthonius.tectorum,current,median_draw,NsrName,Foothills Parkland,3930,-0.0377703514132209,0.0386935804063322,-0.000947253601105009,0.00097040752887236,FALSE
+exp_000_parity_v2,mite,mite,Trhypochthonius.tectorum,current,median_draw,NsrName,Mixedgrass,20141,-0.0120300596612172,0.0352564750020823,-0.00154622075924886,0.00453150649966458,FALSE
+exp_000_parity_v2,mite,mite,Trhypochthonius.tectorum,current,median_draw,NsrName,Northern Fescue,14969,-0.013373556685484,0.0419361328754151,-0.00127750438744,0.00400593462162236,FALSE
+exp_000_parity_v2,mite,mite,Trhypochthonius.tectorum,current,median_draw,NsrName,Peace River Parkland,3115,-0.0350322804626669,0.0350322804626669,-0.000696384585114563,0.000696384585114563,FALSE
+exp_000_parity_v2,mite,mite,Trhypochthonius.tectorum,current,median_draw,LufName,Lower Peace,49,-0.0391665389631826,0.0391665389631826,-1.22471197692191e-05,1.22471197692191e-05,FALSE
+exp_000_parity_v2,mite,mite,Trhypochthonius.tectorum,current,median_draw,LufName,North Saskatchewan,37655,-0.0227816617262005,0.0386915397602881,-0.00547432705372634,0.00929739653786875,FALSE
+exp_000_parity_v2,mite,mite,Trhypochthonius.tectorum,current,median_draw,LufName,Red Deer,46011,-0.00883227148804228,0.0501518481131955,-0.00259332395318733,0.0147255424818685,FALSE
+exp_000_parity_v2,mite,mite,Trhypochthonius.tectorum,current,median_draw,LufName,South Saskatchewan,69606,-0.00172267518789099,0.0477629032819739,-0.000765196129801854,0.0212158327909809,FALSE
+exp_000_parity_v2,mite,mite,Trhypochthonius.tectorum,current,median_draw,LufName,Upper Athabasca,316,-0.0237315037144281,0.0239502955092331,-4.78558494333821e-05,4.82970548165488e-05,FALSE
+exp_000_parity_v2,mite,mite,Trhypochthonius.tectorum,current,median_draw,LufName,Upper Peace,3066,-0.0349662078382294,0.0349662078382294,-0.000684137465345344,0.000684137465345344,FALSE
+exp_000_parity_v2,vascular_plant,vascular_plant,Galium.boreale,current,median_draw,NrName,Boreal,381955,-0.0170764383397454,0.0662306837696356,-0.00981167847448781,0.0380544327431941,FALSE
+exp_000_parity_v2,vascular_plant,vascular_plant,Galium.boreale,current,median_draw,NrName,Canadian Shield,9802,0.00551233093877342,0.071340608228206,8.12800188065158e-05,0.00105192631626488,FALSE
+exp_000_parity_v2,vascular_plant,vascular_plant,Galium.boreale,current,median_draw,NrName,Foothills,66480,-0.159361748100432,0.182812214466956,-0.0159370857746332,0.0182822664619265,FALSE
+exp_000_parity_v2,vascular_plant,vascular_plant,Galium.boreale,current,median_draw,NrName,Grassland,95877,-0.00953078521484573,0.058371890783892,-0.0013746018786329,0.00841883527140121,FALSE
+exp_000_parity_v2,vascular_plant,vascular_plant,Galium.boreale,current,median_draw,NrName,Parkland,60826,-0.068266806300236,0.080150169295971,-0.0062464412226002,0.00733377388839424,FALSE
+exp_000_parity_v2,vascular_plant,vascular_plant,Galium.boreale,current,median_draw,NrName,Rocky Mountain,49822,-0.0475937989810339,0.0772359264882018,-0.00356701835067749,0.00578861055459727,FALSE
+exp_000_parity_v2,vascular_plant,vascular_plant,Galium.boreale,current,median_draw,NsrName,Alpine,15610,-0.0310004336785614,0.032311575933333,-0.000727954921795084,0.000758743280030037,FALSE
+exp_000_parity_v2,vascular_plant,vascular_plant,Galium.boreale,current,median_draw,NsrName,Athabasca Plain,13677,0.0492079482205063,0.0955057468924244,0.00101241814034476,0.00196496204693964,FALSE
+exp_000_parity_v2,vascular_plant,vascular_plant,Galium.boreale,current,median_draw,NsrName,Boreal Subarctic,11869,-0.0257614226023171,0.0290280204918227,-0.000459957586123908,0.000518281091905741,FALSE
+exp_000_parity_v2,vascular_plant,vascular_plant,Galium.boreale,current,median_draw,NsrName,Central Mixedwood,168144,0.000210681997811234,0.0638969817536186,5.32896192020184e-05,0.0161620160297677,FALSE
+exp_000_parity_v2,vascular_plant,vascular_plant,Galium.boreale,current,median_draw,NsrName,Central Parkland,53781,-0.0666067879587245,0.0786144015887835,-0.00538866491046143,0.00636011253929431,FALSE
+exp_000_parity_v2,vascular_plant,vascular_plant,Galium.boreale,current,median_draw,NsrName,Dry Mixedgrass,47112,-0.0179977194814398,0.0593844151802605,-0.0012755069637097,0.00420860182737948,FALSE
+exp_000_parity_v2,vascular_plant,vascular_plant,Galium.boreale,current,median_draw,NsrName,Dry Mixedwood,85378,-0.040001133851028,0.073203588191186,-0.00513750305512811,0.00940182494274202,FALSE
+exp_000_parity_v2,vascular_plant,vascular_plant,Galium.boreale,current,median_draw,NsrName,Foothills Fescue,13655,-0.00930397558673822,0.0557607687624275,-0.000191114694637946,0.00114539233206914,FALSE
+exp_000_parity_v2,vascular_plant,vascular_plant,Galium.boreale,current,median_draw,NsrName,Foothills Parkland,3930,-0.0780562220010924,0.0917131333186071,-0.000461459819400467,0.000542197980543602,FALSE
+exp_000_parity_v2,vascular_plant,vascular_plant,Galium.boreale,current,median_draw,NsrName,Kazan Uplands,9802,0.00551233093877342,0.071340608228206,8.12800188065158e-05,0.00105192631626488,FALSE
+exp_000_parity_v2,vascular_plant,vascular_plant,Galium.boreale,current,median_draw,NsrName,Lower Boreal Highlands,55697,-0.0468800880761856,0.0717590466000543,-0.00392784224365909,0.00601232263348871,FALSE
+exp_000_parity_v2,vascular_plant,vascular_plant,Galium.boreale,current,median_draw,NsrName,Lower Foothills,44949,-0.169742299107717,0.184332109099613,-0.0114774108667354,0.0124639253927248,FALSE
+exp_000_parity_v2,vascular_plant,vascular_plant,Galium.boreale,current,median_draw,NsrName,Mixedgrass,20141,-0.0156344195796805,0.043692903874449,-0.000473692606909459,0.00132381029140546,FALSE
+exp_000_parity_v2,vascular_plant,vascular_plant,Galium.boreale,current,median_draw,NsrName,Montane,8804,-0.0895609468242291,0.13449021123663,-0.00118613063899638,0.00178116652234527,FALSE
+exp_000_parity_v2,vascular_plant,vascular_plant,Galium.boreale,current,median_draw,NsrName,Northern Fescue,14969,0.0251228604153315,0.0773178656108382,0.000565712386624232,0.00174103082054726,FALSE
+exp_000_parity_v2,vascular_plant,vascular_plant,Galium.boreale,current,median_draw,NsrName,Northern Mixedwood,29803,-0.00575804342078593,0.0555419670161257,-0.000258147980885916,0.00249009005175024,FALSE
+exp_000_parity_v2,vascular_plant,vascular_plant,Galium.boreale,current,median_draw,NsrName,Peace River Parkland,3115,-0.0845766113469493,0.0920771915917485,-0.000396316492738374,0.00043146336855641,FALSE
+exp_000_parity_v2,vascular_plant,vascular_plant,Galium.boreale,current,median_draw,NsrName,Peace-Athabasca Delta,5529,-0.0101256778223123,0.0481831826685304,-8.42179196156894e-05,0.000400752174423786,FALSE
+exp_000_parity_v2,vascular_plant,vascular_plant,Galium.boreale,current,median_draw,NsrName,Subalpine,25408,-0.0432464935166176,0.0849973555356019,-0.00165293278988604,0.00324870075222196,FALSE
+exp_000_parity_v2,vascular_plant,vascular_plant,Galium.boreale,current,median_draw,NsrName,Upper Boreal Highlands,11858,-0.0566049747495813,0.0619007769234959,-0.00100971744862151,0.00110418377217533,FALSE
+exp_000_parity_v2,vascular_plant,vascular_plant,Galium.boreale,current,median_draw,NsrName,Upper Foothills,21531,-0.13769088342966,0.17963922000115,-0.00445967490789787,0.00581834106920185,FALSE
+exp_000_parity_v2,vascular_plant,vascular_plant,Galium.boreale,current,median_draw,LufName,Lower Athabasca,93659,-0.00492747274363844,0.0693693073739448,-0.000694236688764449,0.0097735128652605,FALSE
+exp_000_parity_v2,vascular_plant,vascular_plant,Galium.boreale,current,median_draw,LufName,Lower Peace,192597,-0.00986126969301773,0.0624378035497288,-0.0028570389990194,0.0180896826988714,FALSE
+exp_000_parity_v2,vascular_plant,vascular_plant,Galium.boreale,current,median_draw,LufName,North Saskatchewan,86075,-0.0754928543409113,0.0935241920970342,-0.00977499832630917,0.012109739778676,FALSE
+exp_000_parity_v2,vascular_plant,vascular_plant,Galium.boreale,current,median_draw,LufName,Red Deer,50404,-0.02700064539128,0.0813680703166718,-0.00204725981674957,0.00616954070214833,FALSE
+exp_000_parity_v2,vascular_plant,vascular_plant,Galium.boreale,current,median_draw,LufName,South Saskatchewan,84230,-0.0295447368229872,0.0620753016217002,-0.00374352502489644,0.00786537536079952,FALSE
+exp_000_parity_v2,vascular_plant,vascular_plant,Galium.boreale,current,median_draw,LufName,Upper Athabasca,83233,-0.0697957200145009,0.103022624804282,-0.0087389278628546,0.0128991761417392,FALSE
+exp_000_parity_v2,vascular_plant,vascular_plant,Galium.boreale,current,median_draw,LufName,Upper Peace,74564,-0.0802339576173665,0.107187279814631,-0.00899955896363107,0.0120228176882826,FALSE
+exp_000_parity_v2,vascular_plant,vascular_plant,Vicia.americana,current,median_draw,NrName,Boreal,381955,-0.0166799696718425,0.0650852147344002,-0.00958387786306769,0.0373962759512094,FALSE
+exp_000_parity_v2,vascular_plant,vascular_plant,Vicia.americana,current,median_draw,NrName,Canadian Shield,9802,0.00255217195294382,0.040382803295288,3.76320991313513e-05,0.000595449556232776,FALSE
+exp_000_parity_v2,vascular_plant,vascular_plant,Vicia.americana,current,median_draw,NrName,Foothills,66480,-0.0308355147273494,0.0746798504411002,-0.00308372773876093,0.00746841193889594,FALSE
+exp_000_parity_v2,vascular_plant,vascular_plant,Vicia.americana,current,median_draw,NrName,Grassland,95877,-0.00598345870560908,0.0943626486964161,-0.000862979638303155,0.0136096944005017,FALSE
+exp_000_parity_v2,vascular_plant,vascular_plant,Vicia.americana,current,median_draw,NrName,Parkland,60826,-0.0566774906556562,0.0833611259352974,-0.00518601401196359,0.00762757775886768,FALSE
+exp_000_parity_v2,vascular_plant,vascular_plant,Vicia.americana,current,median_draw,NrName,Rocky Mountain,49822,-0.0281377775705692,0.0433684293017734,-0.0021088455027828,0.00325033904566289,FALSE
+exp_000_parity_v2,vascular_plant,vascular_plant,Vicia.americana,current,median_draw,NsrName,Alpine,15610,-0.0179903306141368,0.0184154710518337,-0.00042245053250137,0.00043243371781047,FALSE
+exp_000_parity_v2,vascular_plant,vascular_plant,Vicia.americana,current,median_draw,NsrName,Athabasca Plain,13677,-0.00434251216177248,0.0381618424820979,-8.93440642463953e-05,0.000785152460019757,FALSE
+exp_000_parity_v2,vascular_plant,vascular_plant,Vicia.americana,current,median_draw,NsrName,Boreal Subarctic,11869,-0.00973932783569229,0.0184819452070833,-0.000173890929508353,0.00032998608172981,FALSE
+exp_000_parity_v2,vascular_plant,vascular_plant,Vicia.americana,current,median_draw,NsrName,Central Mixedwood,168144,-0.0222598531555952,0.0615952207056632,-0.00563037711089744,0.015579811707548,FALSE
+exp_000_parity_v2,vascular_plant,vascular_plant,Vicia.americana,current,median_draw,NsrName,Central Parkland,53781,-0.0531724522328414,0.0778078518654432,-0.00430179169918624,0.00629486053832108,FALSE
+exp_000_parity_v2,vascular_plant,vascular_plant,Vicia.americana,current,median_draw,NsrName,Dry Mixedgrass,47112,0.0132499704189325,0.100682504134102,0.000939031723198296,0.00713541708877134,FALSE
+exp_000_parity_v2,vascular_plant,vascular_plant,Vicia.americana,current,median_draw,NsrName,Dry Mixedwood,85378,-0.0511390009974072,0.089627015975606,-0.00656798316864778,0.0115111504116741,FALSE
+exp_000_parity_v2,vascular_plant,vascular_plant,Vicia.americana,current,median_draw,NsrName,Foothills Fescue,13655,-0.0434885570840806,0.0918332362027492,-0.000893306547280261,0.00188636360133182,FALSE
+exp_000_parity_v2,vascular_plant,vascular_plant,Vicia.americana,current,median_draw,NsrName,Foothills Parkland,3930,-0.0150335971170473,0.0865255741141688,-8.88769765269312e-05,0.000511529699755226,FALSE
+exp_000_parity_v2,vascular_plant,vascular_plant,Vicia.americana,current,median_draw,NsrName,Kazan Uplands,9802,0.00255217195294382,0.040382803295288,3.76320991313513e-05,0.000595449556232776,FALSE
+exp_000_parity_v2,vascular_plant,vascular_plant,Vicia.americana,current,median_draw,NsrName,Lower Boreal Highlands,55697,0.00499387587473723,0.0597839971670951,0.000418411257856555,0.00500899463298999,FALSE
+exp_000_parity_v2,vascular_plant,vascular_plant,Vicia.americana,current,median_draw,NsrName,Lower Foothills,44949,-0.0226510648711062,0.0702864070753803,-0.00153158982446553,0.00475253355581587,FALSE
+exp_000_parity_v2,vascular_plant,vascular_plant,Vicia.americana,current,median_draw,NsrName,Mixedgrass,20141,-0.0041306149822437,0.0912431303319275,-0.000125149627020453,0.00276448997989559,FALSE
+exp_000_parity_v2,vascular_plant,vascular_plant,Vicia.americana,current,median_draw,NsrName,Montane,8804,-0.0345935838272322,0.0785095790745376,-0.000458151807737134,0.00103976811877368,FALSE
+exp_000_parity_v2,vascular_plant,vascular_plant,Vicia.americana,current,median_draw,NsrName,Northern Fescue,14969,-0.0347970948863602,0.0809768725991409,-0.000783555187200721,0.00182342373050286,FALSE
+exp_000_parity_v2,vascular_plant,vascular_plant,Vicia.americana,current,median_draw,NsrName,Northern Mixedwood,29803,0.0478500897800871,0.0640599395357584,0.00214524329867823,0.00287197279324662,FALSE
+exp_000_parity_v2,vascular_plant,vascular_plant,Vicia.americana,current,median_draw,NsrName,Peace River Parkland,3115,-0.169732056634499,0.175246953032521,-0.000795345336250365,0.000821187520791354,FALSE
+exp_000_parity_v2,vascular_plant,vascular_plant,Vicia.americana,current,median_draw,NsrName,Peace-Athabasca Delta,5529,0.00824753574625398,0.0454045485677346,6.85969191094531e-05,0.000377641545441834,FALSE
+exp_000_parity_v2,vascular_plant,vascular_plant,Vicia.americana,current,median_draw,NsrName,Subalpine,25408,-0.0321351299283398,0.0465222783131913,-0.00122824316254428,0.00177813720907868,FALSE
+exp_000_parity_v2,vascular_plant,vascular_plant,Vicia.americana,current,median_draw,NsrName,Upper Boreal Highlands,11858,0.0137608724581414,0.0522238057898713,0.000245465934588079,0.000931566318556557,FALSE
+exp_000_parity_v2,vascular_plant,vascular_plant,Vicia.americana,current,median_draw,NsrName,Upper Foothills,21531,-0.0479217084289085,0.0838517832749565,-0.00155213791429538,0.00271587838308009,FALSE
+exp_000_parity_v2,vascular_plant,vascular_plant,Vicia.americana,current,median_draw,LufName,Lower Athabasca,93659,-0.00760949451190307,0.0491266447104873,-0.00107210948653854,0.00692150336051027,FALSE
+exp_000_parity_v2,vascular_plant,vascular_plant,Vicia.americana,current,median_draw,LufName,Lower Peace,192597,0.000114469001578409,0.0618905349451277,3.31643299361228e-05,0.0179311262659821,FALSE
+exp_000_parity_v2,vascular_plant,vascular_plant,Vicia.americana,current,median_draw,LufName,North Saskatchewan,86075,-0.0427156467803937,0.0662409622307354,-0.00553092579994403,0.00857704084170056,FALSE
+exp_000_parity_v2,vascular_plant,vascular_plant,Vicia.americana,current,median_draw,LufName,Red Deer,50404,-0.0488109448416902,0.0872221625727214,-0.003700973978357,0.00661341334540099,FALSE
+exp_000_parity_v2,vascular_plant,vascular_plant,Vicia.americana,current,median_draw,LufName,South Saskatchewan,84230,0.00432253518308919,0.0883159433512989,0.000547695473675696,0.0111902484024055,FALSE
+exp_000_parity_v2,vascular_plant,vascular_plant,Vicia.americana,current,median_draw,LufName,Upper Athabasca,83233,-0.0345380353857297,0.0672096402118916,-0.00432441129195177,0.00841513200778079,FALSE
+exp_000_parity_v2,vascular_plant,vascular_plant,Vicia.americana,current,median_draw,LufName,Upper Peace,74564,-0.0600915097802475,0.0918214274267945,-0.00674025190256719,0.0102992844275869,FALSE
+exp_000_parity_v2,bird,bird,AMRO,current,median_draw,NrName,Boreal,381955,-0.00584507904767746,0.0174130937767085,-0.00335843078824548,0.0100051119550797,FALSE
+exp_000_parity_v2,bird,bird,AMRO,current,median_draw,NrName,Canadian Shield,9802,-0.000723994574408383,0.00508539288705941,-1.06753918219618e-05,7.49847630865729e-05,FALSE
+exp_000_parity_v2,bird,bird,AMRO,current,median_draw,NrName,Foothills,66480,0.000649291344657711,0.0165814341956442,6.49328460303758e-05,0.00165823820454001,FALSE
+exp_000_parity_v2,bird,bird,AMRO,current,median_draw,NrName,Grassland,95877,0.0458289936554944,0.051581725076417,0.00660980384665164,0.00743950625208966,FALSE
+exp_000_parity_v2,bird,bird,AMRO,current,median_draw,NrName,Parkland,60826,0.027074436877506,0.0321287122018035,0.00247732225595203,0.00293979055419368,FALSE
+exp_000_parity_v2,bird,bird,AMRO,current,median_draw,NrName,Rocky Mountain,49822,0.00275356847187048,0.0131241657674745,0.00020637203751949,0.000983618478293157,FALSE
+exp_000_parity_v2,bird,bird,AMRO,current,median_draw,NsrName,Alpine,15610,-0.00339030700720364,0.00797324486425615,-7.96114885965937e-05,0.000187228440150067,FALSE
+exp_000_parity_v2,bird,bird,AMRO,current,median_draw,NsrName,Athabasca Plain,13677,-0.0031634199509994,0.00869540510410058,-6.50850901071643e-05,0.000178901705586035,FALSE
+exp_000_parity_v2,bird,bird,AMRO,current,median_draw,NsrName,Boreal Subarctic,11869,-0.00649774061448989,0.0106303284113845,-0.000116013976962252,0.000189799308496458,FALSE
+exp_000_parity_v2,bird,bird,AMRO,current,median_draw,NsrName,Central Mixedwood,168144,-0.0118995854181286,0.0191613578679368,-0.00300986502018139,0.00484664790909582,FALSE
+exp_000_parity_v2,bird,bird,AMRO,current,median_draw,NsrName,Central Parkland,53781,0.0275574171457015,0.0328788765520564,0.00222946776667886,0.00265998787512846,FALSE
+exp_000_parity_v2,bird,bird,AMRO,current,median_draw,NsrName,Dry Mixedgrass,47112,0.0232902121303087,0.0313130656108107,0.00165058844200346,0.00221917189468789,FALSE
+exp_000_parity_v2,bird,bird,AMRO,current,median_draw,NsrName,Dry Mixedwood,85378,0.0113269413373935,0.0204067860817425,0.00145476365602122,0.00262092385257733,FALSE
+exp_000_parity_v2,bird,bird,AMRO,current,median_draw,NsrName,Foothills Fescue,13655,0.0786202548498609,0.0792867483556339,0.00161495329151614,0.00162864385869857,FALSE
+exp_000_parity_v2,bird,bird,AMRO,current,median_draw,NsrName,Foothills Parkland,3930,0.0381866154495935,0.0398480709389231,0.000225755080339885,0.000235577422882126,FALSE
+exp_000_parity_v2,bird,bird,AMRO,current,median_draw,NsrName,Kazan Uplands,9802,-0.000723994574408383,0.00508539288705941,-1.06753918219618e-05,7.49847630865729e-05,FALSE
+exp_000_parity_v2,bird,bird,AMRO,current,median_draw,NsrName,Lower Boreal Highlands,55697,-0.0134675918759978,0.0157891827567705,-0.00112838048010785,0.0013228946781011,FALSE
+exp_000_parity_v2,bird,bird,AMRO,current,median_draw,NsrName,Lower Foothills,44949,0.0020341787545488,0.0170661119265117,0.000137544415652841,0.00115395384360835,FALSE
+exp_000_parity_v2,bird,bird,AMRO,current,median_draw,NsrName,Mixedgrass,20141,0.0724023626798817,0.0762925408171223,0.00219365124170078,0.00231151609838959,FALSE
+exp_000_parity_v2,bird,bird,AMRO,current,median_draw,NsrName,Montane,8804,0.0113500963978258,0.0202638614638403,0.000150318833938249,0.000268371291270636,FALSE
+exp_000_parity_v2,bird,bird,AMRO,current,median_draw,NsrName,Northern Fescue,14969,0.0510977609803196,0.0568515795778792,0.00115061087143129,0.00128017440031361,FALSE
+exp_000_parity_v2,bird,bird,AMRO,current,median_draw,NsrName,Northern Mixedwood,29803,-0.00786570975841165,0.0105096276404095,-0.000352640114702619,0.000471173792375503,FALSE
+exp_000_parity_v2,bird,bird,AMRO,current,median_draw,NsrName,Peace River Parkland,3115,0.00471616285114107,0.00943796781726721,2.2099408933279e-05,4.42252561830961e-05,FALSE
+exp_000_parity_v2,bird,bird,AMRO,current,median_draw,NsrName,Peace-Athabasca Delta,5529,0.012016715738369,0.0120587147139353,9.99461782073014e-05,0.000100295494708404,FALSE
+exp_000_parity_v2,bird,bird,AMRO,current,median_draw,NsrName,Subalpine,25408,0.00354946206318956,0.0138148141612258,0.000135664692177833,0.000528018746872451,FALSE
+exp_000_parity_v2,bird,bird,AMRO,current,median_draw,NsrName,Upper Boreal Highlands,11858,-0.0135192532687338,0.0153871388346599,-0.000241155940412727,0.00027447521413889,FALSE
+exp_000_parity_v2,bird,bird,AMRO,current,median_draw,NsrName,Upper Foothills,21531,-0.00224185649739303,0.0155696010562289,-7.26115696224653e-05,0.000504284360931678,FALSE
+exp_000_parity_v2,bird,bird,AMRO,current,median_draw,LufName,Lower Athabasca,93659,-0.0162112307627838,0.019622109827275,-0.00228401692938461,0.00276457917918405,FALSE
+exp_000_parity_v2,bird,bird,AMRO,current,median_draw,LufName,Lower Peace,192597,-0.00838124476477004,0.0141879313153269,-0.00242824138257063,0.00411057341956673,FALSE
+exp_000_parity_v2,bird,bird,AMRO,current,median_draw,LufName,North Saskatchewan,86075,0.0174125735433187,0.0244069037104151,0.00225462235768765,0.00316026523308188,FALSE
+exp_000_parity_v2,bird,bird,AMRO,current,median_draw,LufName,Red Deer,50404,0.0309328473958159,0.0347518941404434,0.00234540969570869,0.00263497984580182,FALSE
+exp_000_parity_v2,bird,bird,AMRO,current,median_draw,LufName,South Saskatchewan,84230,0.0467458624553571,0.0513869487836677,0.00592302808315567,0.00651108621739559,FALSE
+exp_000_parity_v2,bird,bird,AMRO,current,median_draw,LufName,Upper Athabasca,83233,0.00246255274957807,0.0188801674619505,0.000308329376537214,0.00236393322476394,FALSE
+exp_000_parity_v2,bird,bird,AMRO,current,median_draw,LufName,Upper Peace,74564,-0.00115726568833292,0.0138707515007909,-0.000129806395047935,0.00155583308748841,FALSE
+exp_000_parity_v2,bird,bird,YEWA,current,median_draw,NrName,Boreal,381955,0.0268571066992773,0.0390252588772986,0.0154313967845973,0.022422901360906,FALSE
+exp_000_parity_v2,bird,bird,YEWA,current,median_draw,NrName,Canadian Shield,9802,-0.00152061827117844,0.01318636904386,-2.24217092645052e-05,0.000194434683943901,FALSE
+exp_000_parity_v2,bird,bird,YEWA,current,median_draw,NrName,Foothills,66480,0.0300553294044937,0.0355928241601908,0.00300570474667737,0.00355948587640311,FALSE
+exp_000_parity_v2,bird,bird,YEWA,current,median_draw,NrName,Grassland,95877,0.028961676832988,0.0713980823042937,0.00417707192907596,0.0102975710661692,FALSE
+exp_000_parity_v2,bird,bird,YEWA,current,median_draw,NrName,Parkland,60826,0.0417238006779904,0.0569383014751042,0.00381774514794685,0.00520987831062048,FALSE
+exp_000_parity_v2,bird,bird,YEWA,current,median_draw,NrName,Rocky Mountain,49822,0.00991357181482799,0.0140811847567504,0.00074299369542537,0.00105534429908872,FALSE
+exp_000_parity_v2,bird,bird,YEWA,current,median_draw,NsrName,Alpine,15610,0.00482431683194668,0.0103957173159767,0.000113285033962061,0.000244113152229514,FALSE
+exp_000_parity_v2,bird,bird,YEWA,current,median_draw,NsrName,Athabasca Plain,13677,0.0230206946289479,0.0254657248406599,0.000473634233665763,0.00052393897161045,FALSE
+exp_000_parity_v2,bird,bird,YEWA,current,median_draw,NsrName,Boreal Subarctic,11869,-4.83405923147483e-05,0.00713066536878744,-8.63097605133488e-07,0.000127314538529787,FALSE
+exp_000_parity_v2,bird,bird,YEWA,current,median_draw,NsrName,Central Mixedwood,168144,0.0253732744080235,0.0382651380648921,0.00641788166601386,0.00967873220007043,FALSE
+exp_000_parity_v2,bird,bird,YEWA,current,median_draw,NsrName,Central Parkland,53781,0.0468039740837388,0.0594393317695089,0.00378656501153429,0.0048087987909898,FALSE
+exp_000_parity_v2,bird,bird,YEWA,current,median_draw,NsrName,Dry Mixedgrass,47112,0.034040582646646,0.0738032136036703,0.00241247232791403,0.0052304689487307,FALSE
+exp_000_parity_v2,bird,bird,YEWA,current,median_draw,NsrName,Dry Mixedwood,85378,0.0443407902006653,0.0575758795468598,0.00569486219993381,0.00739469681472737,FALSE
+exp_000_parity_v2,bird,bird,YEWA,current,median_draw,NsrName,Foothills Fescue,13655,-0.0169340864495973,0.0439369123515249,-0.000347846222361162,0.000902516296298634,FALSE
+exp_000_parity_v2,bird,bird,YEWA,current,median_draw,NsrName,Foothills Parkland,3930,-0.0267807605024624,0.0346526648210757,-0.000158324917451174,0.000204862752002713,FALSE
+exp_000_parity_v2,bird,bird,YEWA,current,median_draw,NsrName,Kazan Uplands,9802,-0.00152061827117844,0.01318636904386,-2.24217092645052e-05,0.000194434683943901,FALSE
+exp_000_parity_v2,bird,bird,YEWA,current,median_draw,NsrName,Lower Boreal Highlands,55697,0.0120413620569326,0.0269537478468384,0.00100888399530204,0.00225831635055157,FALSE
+exp_000_parity_v2,bird,bird,YEWA,current,median_draw,NsrName,Lower Foothills,44949,0.0353726969739697,0.0418322994337842,0.00239178436234767,0.00282856124033739,FALSE
+exp_000_parity_v2,bird,bird,YEWA,current,median_draw,NsrName,Mixedgrass,20141,0.0750716153391336,0.0989872835605961,0.00227452442309502,0.00299912281116244,FALSE
+exp_000_parity_v2,bird,bird,YEWA,current,median_draw,NsrName,Montane,8804,0.0215245440278203,0.0283085622991628,0.000285067566468796,0.000374914003029399,FALSE
+exp_000_parity_v2,bird,bird,YEWA,current,median_draw,NsrName,Northern Fescue,14969,-0.00719778836318889,0.0517573332512943,-0.000162078599571838,0.00116546300997744,FALSE
+exp_000_parity_v2,bird,bird,YEWA,current,median_draw,NsrName,Northern Mixedwood,29803,0.006021306245634,0.0182720235747824,0.000269950734305857,0.000819182081104576,FALSE
+exp_000_parity_v2,bird,bird,YEWA,current,median_draw,NsrName,Peace River Parkland,3115,0.0404416560566841,0.0418739810214734,0.000189505053863745,0.000196216767627947,FALSE
+exp_000_parity_v2,bird,bird,YEWA,current,median_draw,NsrName,Peace-Athabasca Delta,5529,0.0917737615831905,0.0924953855380559,0.000763306458241386,0.000769308394041644,FALSE
+exp_000_parity_v2,bird,bird,YEWA,current,median_draw,NsrName,Subalpine,25408,0.00901701446751963,0.0114155800207249,0.000344641094994507,0.000436317143829789,FALSE
+exp_000_parity_v2,bird,bird,YEWA,current,median_draw,NsrName,Upper Boreal Highlands,11858,0.0450578685478735,0.0477303382334173,0.000803740594740199,0.000851412010271138,FALSE
+exp_000_parity_v2,bird,bird,YEWA,current,median_draw,NsrName,Upper Foothills,21531,0.0189545744520823,0.0225670392884819,0.000613920384329706,0.000730924636065697,FALSE
+exp_000_parity_v2,bird,bird,YEWA,current,median_draw,LufName,Lower Athabasca,93659,0.0165544289268795,0.0284301440559884,0.00233237047072878,0.00400555215571862,FALSE
+exp_000_parity_v2,bird,bird,YEWA,current,median_draw,LufName,Lower Peace,192597,0.0135217957983261,0.0300727580808939,0.00391757847977204,0.0087127768857214,FALSE
+exp_000_parity_v2,bird,bird,YEWA,current,median_draw,LufName,North Saskatchewan,86075,0.0481791063212162,0.0553470099538117,0.006238347824633,0.00716646541435031,FALSE
+exp_000_parity_v2,bird,bird,YEWA,current,median_draw,LufName,Red Deer,50404,-0.00664201486030948,0.0386145274891493,-0.000503615003593826,0.00292785484664147,FALSE
+exp_000_parity_v2,bird,bird,YEWA,current,median_draw,LufName,South Saskatchewan,84230,0.0391902568890741,0.0700668286615671,0.00496567995427944,0.00887795779265932,FALSE
+exp_000_parity_v2,bird,bird,YEWA,current,median_draw,LufName,Upper Athabasca,83233,0.0474468912238968,0.050767690208756,0.00594069320634844,0.00635648120552226,FALSE
+exp_000_parity_v2,bird,bird,YEWA,current,median_draw,LufName,Upper Peace,74564,0.0379920671334151,0.0418353874616198,0.00426143566229111,0.00469252729651848,FALSE

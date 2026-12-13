@@ -31,6 +31,7 @@ its `run.R`, or a function in its `hooks/` (see the
 | `experiment.R` | `experiment_config()` (checks everything, lists every problem at once), `run_experiment()`, `script_step()`, `runs_for_species()` |
 | `new_experiment.R` | `new_experiment()`: scaffold an experiment's three folders |
 | `data_source.R` | The pinned published dataset versions; `test_dataset_dir()`, `v2_results_dir()`, `verify_published()` |
+| `run_store.R` | Runs on the share: the pinned baseline version (`sdm_published_runs`); `run_store_dirs()` (where a run writes), `baseline_dirs()` (where a baseline is read), `publish_run()` (seal a share run), `publish_local_run()` (copy a local run) |
 | `data_load.R` | `lookup/dataset_manifest.csv`, loaders, `covariate_files` joins, model frames; `covariate_columns_needed()` |
 | `cache.R` | Session cache for dataset reads |
 | `covariate_sets.R` | Named covariate sets, derived columns, term renaming |
@@ -47,6 +48,8 @@ its `run.R`, or a function in its `hooks/` (see the
 | `result.R` | The result store: writes and reads its files |
 | `summarise.R` | `collect_results()`: stores to summary tables |
 | `compare.R` | `compare_experiments()`: one experiment against another; `default_compare_metrics()` |
+| `map_compare.R` | Map comparison, one experiment's maps against another's, cell by cell: `map_difference()` (MD, MAD, its quantity and allocation components, r, slope), `map_difference_zonal()`, `check_map_alignment()`, `compare_map_predictions()`, and the opt-in step `map_compare_step()`. See [`docs/map_comparison.md`](../../docs/map_comparison.md) |
+| `map_plots.R` | Figures for the map comparison: difference histogram, map and scatter, component and zonal charts; `write_map_comparison_figures()` |
 | `run_record.R` | `run_record()`: writes `run_record.md`, with provenance |
 
 ## What `run_experiment()` does
@@ -65,10 +68,26 @@ its `run.R`, or a function in its `hooks/` (see the
 4. **Summarize.** `collect_results()` writes `3_output/<id>/tables/`.
 5. **Compare.** Every experiment except the baseline writes
    `tables/comparison_metrics.csv` against exp_000.
-6. **Steps.** The experiment's own `steps`, in order.
+6. **Steps.** The experiment's own `steps`, in order. An
+   experiment that maps can add `map_compare_step()`, which
+   compares its maps with the baseline's cell by cell.
 7. **Record.** `run_record.md`.
 
-`run_experiment(config, fit = FALSE)` re-summarizes existing stores.
+`run_experiment(config, fit = FALSE)` re-summarizes existing stores
+without re-mapping them; add `predict = TRUE` to re-map them too.
+
+`run_experiment(config, resume = TRUE)` continues a fit that
+stopped part way (a restart, a crash). Each species writes a done
+marker, with its log, to `<run>/_shards/_done/` when it finishes.
+A resume keeps those species' shards, logs and saved models and
+fits the rest, including any species stopped mid-fit. A marker
+fitted with other draws, seed, unit predictions or `save_models`
+is refitted. Specs are not checked, so resume only with an
+unchanged config and the same store version. Shards are deleted
+once every taxon is merged, so after the fit finishes, use
+`fit = FALSE` to redo later steps. `resume = FALSE` (the default)
+clears old shards and fits every species.
+
 Nothing outside `2_pipeline/<id>/` and `3_output/<id>/` is written.
 
 ## `experiment_config()` arguments
@@ -129,6 +148,13 @@ change from v2.
 | `grid_summary.csv` | taxon × region × species × `grid_unit` | Response scale; pure stand at the stage's constants (`Climate` 0) |
 | `coefficient_summary.csv` | run × region × stage × species × term | Gitignored. Term meaning varies by taxon and stage |
 | `comparison_metrics.csv` | species × metric | Against exp_000; both sides' summaries, the difference, and whether this run did better. Gitignored |
+| `map_comparison.csv` | species × scenario × stratification × scale | `map_compare_step()` only. This run's maps against the baseline's: MD, MAD, quantity, allocation across and within strata, r, slope, and each side's draws and caps; `status` for species not compared |
+| `map_comparison_zonal.csv` | species × scenario × zone variable × zone | MD and MAD within each zone, and its contribution to the provincial value |
+| `map_comparison_summary.csv` | taxon × stratification × scale × metric | Median and range across species |
+
+With `map_compare_step()`, `3_output/<id>/figures/map_compare/`
+(gitignored) holds each species' difference histogram, map and
+scatter, and the component and zonal charts.
 
 Metrics: `auc`, `deviance_explained`, `rmse`, `spearman`,
 `calibration_slope`, `prevalence`, `n`. They score each run's final
@@ -142,3 +168,17 @@ Runs read the published dataset versions pinned in `data_source.R`
 (`sdm_published$versions`), on `//ABMI-DATA2/science/sdmMethodsDev/0_data/`.
 Set `SDM_TEST_DATASET` or `SDM_V2_RESULTS` to read another copy. Each
 call checks file presence and size; `verify_published()` checks md5.
+
+The baseline (exp_000) is stored on the same share beside `0_data/`,
+as `//ABMI-DATA2/science/sdmMethodsDev/exp_000_parity_v2/<version>/`
+with `2_pipeline/` and `3_output/` inside, and every
+experiment compares with the version pinned in `run_store.R`
+(`sdm_published_runs$versions`), on whichever machine it runs.
+`experiment_config()` finds it before fitting, and the run record
+names the version compared with. Set `SDM_EXP_000_PARITY_V2` to a
+folder holding a copy to read that instead, or `baseline = NULL` to
+skip the comparison offline. A full exp_000 run writes straight to
+the share (`run_store_dirs()` with a version, in its `run.R`) and is
+then sealed with `checksums.csv` (`publish_run()`); a sealed version
+is never written again, so a new run takes a new version and the pin
+is moved by hand.

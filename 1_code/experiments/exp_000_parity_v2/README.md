@@ -34,12 +34,25 @@ comparison.
 | Step | Script | Writes, in `3_output/exp_000_parity_v2/` |
 | --- | --- | --- |
 | compare | `01_compare_to_v2.R` | `tables/parity_terms.csv`, `tables/parity_summary.csv` |
+| predictions | `04_compare_predictions.R` | `tables/prediction_parity.csv`, `prediction_parity_summary.csv`; the v2 published-coefficient maps in `2_pipeline/exp_000_parity_v2/v2_published/` |
+| map_compare_v2 | `05_compare_maps_to_v2.R` | `tables/map_comparison_v2.csv`, `map_comparison_v2_zonal.csv`, `map_comparison_v2_summary.csv`; `figures/map_compare_v2/` |
 | plot | `02_plot_parity.R` | `figures/parity_<taxon>.png`, `parity_mean.png`, `parity_bell.png` |
 | report | `03_build_report.R` | `report.md` |
 
 `utils/parity_targets.R` holds the targets the compare step reads.
+`utils/v2_published_map.R` holds `published_set()` and the writer of
+the v2 maps, shared by steps 04 and 05.
+
+Step 05 is the cell-by-cell map comparison every experiment makes
+against exp_000 (`harness/map_compare.R`, `map_plots.R`), with v2 as
+the baseline: MD, MAD and its quantity and allocation components
+(by north/south/blend band and Natural Region), Pearson r and the
+slope, zonal contributions, and the difference histogram, map and
+scatter. "v2" is the map of v2's published coefficients through the
+predict step, not v2's own map files, which this repository does
+not hold.
 `v2_self_agreement.R` is not part of `run.R`: run it once, after
-`_setup/03` and `_setup/06`, to write
+`_setup/05` and `_setup/07`, to write
 `tables/v2_self_agreement.csv` and `v2_self_agreement_summary.csv`.
 
 ## Inputs and outputs
@@ -49,13 +62,22 @@ comparison.
   via `harness/data_source.R`).
 - **Outputs:** the stores in `2_pipeline/exp_000_parity_v2/`, the
   summary tables every experiment writes (see the
-  [harness README](../../harness/README.md#outputs)), and:
+  [harness README](../../harness/README.md#outputs)), and the
+  outputs below. A full run sets a store version in `run.R`
+  (section 1.2) and writes both folders straight to
+  `//ABMI-DATA2/science/sdmMethodsDev/exp_000_parity_v2/<version>/`
+  instead, to spare local disk and keep a backup; section 3 seals it
+  (`checksums.csv`, `publish_record.md`) and copies the committed
+  summaries to `3_output/exp_000_parity_v2/`. Experiments compare
+  with the version pinned in `harness/run_store.R`, so move the pin
+  after a new full run.
 
 | Output | Holds |
 | --- | --- |
 | `tables/parity_terms.csv` | Term by term: `coefficient_summary.csv` joined to the v2 reference. Adds `ref_region`, `ref_part`, the v2 summary (`v2_median`, `v2_p10`, `v2_p90`, `v2_n`), `comparison` (`median`, or `iteration 1` where v2 fits once), `reachable`, `in_band`, `absolute_difference` and `standardized_difference` (gap ÷ half this run's band). Gitignored |
 | `tables/parity_summary.csv` | The gate: one row per taxon × region × stage, with in-band rates, gaps, `median_band_ratio`, `median_spearman` (not gated), `min_draws`, `verdict` and `indicative_verdict` |
-| `figures/` | Each term's run and v2 median and band relative to v2; the per-taxon mean; v2 and the run as distributions |
+| `figures/parity_by_species/<taxon>/<species>.png` | One per species: each term's run and v2 median and band relative to v2, with the species' in-band share and mean difference in the subtitle |
+| `figures/parity_summary/` | `parity_mean.png`, the per-taxon mean; `parity_bell.png`, v2 and the run as distributions |
 | `report.md` | Run kind and seed, what each spec reproduces of v2, parity by stage, model fit |
 
 ## What it covers
@@ -73,7 +95,7 @@ If this table and the specs disagree, the specs are right.
 
 ## The v2 reference
 
-`v2_results.csv` is built by `_setup/06` from ABMIexploreR's published
+`v2_results.csv` is built by `_setup/07` from ABMIexploreR's published
 coefficients (`data/species-coefs.RData`), pinned to commit `848eeed`.
 On 2026-10-02 it matched the retired by-hand build from the network
 drives to about 1e-15 on every shared species and term. Gaps:
@@ -83,12 +105,12 @@ drives to about 1e-15 on every shared species and term. Gaps:
 - Bird `TreedFen` is one coefficient in the package and nine age
   classes in v2, so those terms do not join.
 - Mammals: the pinned commit holds the 2024 tables the harness
-  reproduces, on the link scale; `08` back-transforms them. Its draws
+  reproduces, on the link scale; `07` back-transforms them. Its draws
   are one fit repeated, so they are scored on iteration 1. South
   `WetlandMargin`, the placeholder `Bare`, woodland caribou and deer
   are not published.
 
-`08` relabels the package's terms to the harness's names only where
+`07` relabels the package's terms to the harness's names only where
 values were checked identical. Plant habitat terms are relabelled as
 v2 publishes them; bird landcover is translated onto v2's habitat
 template by `modules/birds/standardize.R`; mammal seasons are averaged,
@@ -107,7 +129,7 @@ In `utils/parity_targets.R`. **Proposals until agreed.**
 
 They are set from how closely two v2 runs agree with each other
 (`v2_self_agreement.R`: the bryophyte climate stage, ABMIexploreR's
-run against `_setup/03`'s rerun). Measured against v2's `COEFS.RData`:
+run against `_setup/05`'s rerun). Measured against v2's `COEFS.RData`:
 
 | Measure | v2 against itself |
 | --- | --- |
@@ -150,7 +172,7 @@ trial (2026-10-06) and are not gated.
    and record. That run is days of compute.
 3. **Get references that can be matched exactly.** The published
    lichen, mite and vascular plant models were fitted on draws v2 did
-   not keep. Re-running v2 on the stored draws, as `_setup/03` did for
+   not keep. Re-running v2 on the stored draws, as `_setup/05` did for
    bryophytes, would make those gates numerical.
 
 ## See also

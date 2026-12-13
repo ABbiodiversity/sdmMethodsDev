@@ -12,7 +12,7 @@
 # outputs: none; returns objects in memory
 # notes:
 #   - Taxon-agnostic: file locations and covariate keys come from
-#     lookup/dataset_manifest.csv (_setup/07). The key is
+#     lookup/dataset_manifest.csv (_setup/03). The key is
 #     `<taxon>_<region>` for mammals, whose north and south files
 #     hold different values for the same deployment. A manifest
 #     row with region "province" names a separate province-wide
@@ -29,7 +29,7 @@
 # 1. Setup ----
 
 ## 1.1 Load packages ----
-library(data.table) # column-selective CSV reading (version: 1.16.4)
+library(data.table) # column-selective CSV reading (version: 1.18.0)
 
 # 2. The dataset manifest ----
 
@@ -49,10 +49,8 @@ dataset_manifest <- function(data_dir) {
 
   if (!file.exists(path)) {
     stop(
-      "Dataset manifest not found:
-  ", path,
-      "
-Run 1_code/_setup/07_harmonize_lookups.R first.",
+      "Dataset manifest not found:\n  ", path,
+      "\nRun 1_code/_setup/03_harmonize_lookups.R first.",
       call. = FALSE
     )
   }
@@ -634,14 +632,10 @@ restore_factor <- function(x, ordered_levels, taxon, column) {
   if (length(unknown) > 0) {
     stop(
       taxon, ": `", column, "` holds ", length(unknown),
-      " level(s) the factor lookup does not list:
-",
-      paste(utils::head(unknown, 10), collapse = "
-"),
-      "
-The lookup is stale; admitting them would change the",
-      "
-reference level and every contrast.",
+      " level(s) the factor lookup does not list:\n",
+      paste(utils::head(unknown, 10), collapse = "\n"),
+      "\nThe lookup is stale; admitting them would change the",
+      "\nreference level and every contrast.",
       call. = FALSE
     )
   }

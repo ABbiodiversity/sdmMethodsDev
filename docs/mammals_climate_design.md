@@ -78,7 +78,7 @@ change.
 | `sites.csv` | The same 5,435 units: `location`, `project`, `lured`, `summer_days`, `winter_days`, `lat`, `long`, `nr`, `nsr`, `luf`, `in_mammal = TRUE`, `region = "province"` | `location`, `project`, `Lured`, `SummerDays`, `WinterDays`, `Lat`, `Long`, `NR`, `NSR`, `LUF` |
 | `covariates.csv` | The same units, key `mammal_province`: `location_project`, `FFP`, `MAP`, `TD`, `CMD`, `EMT`, `WetlandMargin`, `Water`; other columns NA | Climate from `abmi-camera-climate_2023.Rdata`, joined **as `01_prepare-data.R:81-106` does**: strip `_YYYY`, then `CMU-` and `NWSAR-`, one row per `location`, left join on `location`. `WetlandMargin` and `Water` from the 2022 table (the region filters read them) |
 | `lookup/covariate_columns.csv` | Rows for `mammal_province` | `_setup/01` |
-| `lookup/dataset_manifest.csv` | `mammal,province,mammal.csv,,mammal_province,,,` | `_setup/07` |
+| `lookup/dataset_manifest.csv` | `mammal,province,mammal.csv,,mammal_province,,,` | `_setup/03` |
 
 The table keeps raw densities and days. Pooling to presence is model
 logic, so it stays in the module (3.4 and 4.2), where an experiment
@@ -90,8 +90,8 @@ can change it.
 | --- | --- |
 | `00_mirror_setup_inputs.R` | Add the 2022 table to the `abmi_mammals` paths, so it is mirrored to ABMI-DATA2 |
 | `01_harmonize_model_ready_v2.R` | New section: read the 2022 table and the camera climate, write the province rows (3.2). Reuses `read_camera_climate()`, which already applies v2's join (year suffix, then `CMU-` and `NWSAR-` stripped, one row per location) |
-| `02_validate_test_dataset.R` | Trace province rows back to the 2022 table and camera file. Check that the deployments with a non-NA pooled Moose response equal `mammal_climate_predictions.csv`'s 4,927 |
-| `07_harmonize_lookups.R` | The manifest row |
+| `04_validate_test_dataset.R` | Trace province rows back to the 2022 table and camera file. Check that the deployments with a non-NA pooled Moose response equal `mammal_climate_predictions.csv`'s 4,927 |
+| `03_harmonize_lookups.R` | The manifest row |
 | `08_publish_datasets.R` | No change; run it to publish a new version |
 | `harness/data_source.R` | Move the `test_dataset` pin to the new version (one line), after the checks in 7.3 pass |
 
@@ -320,7 +320,7 @@ Internal checks:
 - (d) Identical rows in all four run and region pairs; habitat
   coefficients within 1e-14.
 - (e) Within 5.2e-15 on every deployment with a v2 prediction.
-- (f) 39 of 39 species (`_setup/02`).
+- (f) 39 of 39 species (`_setup/04`).
 
 **Expected result (before the run):** pass on (a) and (b).
 
@@ -345,7 +345,7 @@ relative difference, pass or fail, and the cause of any failure.
 
 | Run | What | Notes |
 | --- | --- | --- |
-| Data | `_setup/00` (mirror the file), `01`, `07`, `02` locally; compare with published `2026-10-05` (3.3) | Writes `0_data/test_dataset/` locally. Nothing published yet |
+| Data | `_setup/00` (mirror the file), `01`, `03`, `04` locally; compare with published `2026-10-05` (3.3) | Writes `0_data/test_dataset/` locally. Nothing published yet |
 | Parity | Scratchpad driver, `run_experiment()` with its own `id` and pipeline and output directories in the scratchpad. `taxa = c("mammal_summer", "mammal_winter")`, Moose and Coyote, `n_bootstraps = 1`, `baseline = NULL`, `SDM_TEST_DATASET` = local copy | Nothing written to `2_pipeline/exp_000_parity_v2/` |
 | Draw plumbing | Same, `n_bootstraps = 3`, Moose summer | Province draws reach both regions. Not scored |
 | Regression | Five seeded draws of `mammal_spec(climate_source = "precomputed")`, before and after, compared with `1_code/tests/compare_stores.R` | Expected identical; province rows are never read by regional frames |
@@ -382,8 +382,8 @@ relative difference, pass or fail, and the cause of any failure.
 | --- | --- |
 | `1_code/_setup/00_mirror_setup_inputs.R` | Mirror the 2022 table |
 | `1_code/_setup/01_harmonize_model_ready_v2.R` | Province rows (3.2) |
-| `1_code/_setup/02_validate_test_dataset.R` | Province-row checks |
-| `1_code/_setup/07_harmonize_lookups.R` | Manifest row; grid check skips a row with no grid |
+| `1_code/_setup/04_validate_test_dataset.R` | Province-row checks |
+| `1_code/_setup/03_harmonize_lookups.R` | Manifest row; grid check skips a row with no grid |
 | `1_code/harness/run_model.R` | H1 in `province_context()`, H2 in `fit_species()`, H3 loading |
 | `1_code/harness/data_load.R` | `model_frame()` companions |
 | `1_code/harness/spec.R` | `spec_fields()`, `validate_spec()`; `check_spec_covariates()` province check |
