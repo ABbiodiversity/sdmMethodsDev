@@ -43,7 +43,7 @@
 # 1. Setup ----
 
 ## 1.1 Load packages ----
-library(data.table) # lookup reading (version: 1.16.4)
+library(data.table) # lookup reading (version: 1.18.0)
 
 # 2. Naming ----
 

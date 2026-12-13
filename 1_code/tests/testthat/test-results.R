@@ -165,6 +165,85 @@ test_that("an experiment is compared with its baseline by key", {
   )
 })
 
+test_that("species the baseline lacks are named", {
+  root <- file.path(tempdir(), "compare_unmatched_test")
+  unlink(root, recursive = TRUE)
+  on.exit(unlink(root, recursive = TRUE))
+
+  write_summary <- function(dir, species) {
+    dir.create(file.path(dir, "tables"), recursive = TRUE)
+    data.table::fwrite(
+      data.frame(
+        taxon = "lichen", region = "north", season = NA, part = NA,
+        species = species, metric = "oob_auc", n = 100,
+        median = 0.7, p10 = 0.65, p90 = 0.75
+      ),
+      file.path(dir, "tables", "metric_summary.csv")
+    )
+  }
+
+  write_summary(file.path(root, "base"), c("sp1", "sp2", "sp3"))
+  write_summary(file.path(root, "cand"), c("sp1", "sp2", "sp4"))
+
+  write_summary(file.path(root, "subset"), c("sp1", "sp2"))
+
+  # The candidate's extra species warns, by name; the baseline's
+  # is a counted message only
+  expect_message(
+    expect_warning(
+      out <- compare_experiments(
+        file.path(root, "cand"), file.path(root, "base"),
+        write = FALSE
+      ),
+      "1 species only in the candidate: lichen/north: sp4"
+    ),
+    "1 baseline species are not in this experiment"
+  )
+  expect_equal(sort(out$metrics$species), c("sp1", "sp2"))
+
+  # A subset of the baseline raises no warning
+  expect_no_warning(suppressMessages(compare_experiments(
+    file.path(root, "subset"), file.path(root, "base"),
+    write = FALSE
+  )))
+
+  # Matching sets raise neither
+  expect_no_message(expect_no_warning(compare_experiments(
+    file.path(root, "base"), file.path(root, "base"),
+    write = FALSE
+  )))
+})
+
+test_that("metrics only one experiment holds are named", {
+  root <- file.path(tempdir(), "compare_metric_test")
+  unlink(root, recursive = TRUE)
+  on.exit(unlink(root, recursive = TRUE))
+
+  write_summary <- function(dir, metrics) {
+    dir.create(file.path(dir, "tables"), recursive = TRUE)
+    data.table::fwrite(
+      data.frame(
+        taxon = "lichen", region = "north", season = NA, part = NA,
+        species = "sp1", metric = metrics, n = 100,
+        median = 0.7, p10 = 0.65, p90 = 0.75
+      ),
+      file.path(dir, "tables", "metric_summary.csv")
+    )
+  }
+
+  write_summary(file.path(root, "base"), c("oob_auc", "oob_r2"))
+  write_summary(file.path(root, "cand"), "oob_auc")
+
+  expect_warning(
+    out <- compare_experiments(
+      file.path(root, "cand"), file.path(root, "base"),
+      metrics = c("oob_auc", "oob_r2"), write = FALSE
+    ),
+    "only in the baseline: oob_r2"
+  )
+  expect_equal(unique(out$metrics$metric), "oob_auc")
+})
+
 test_that("the baseline does not compare with itself", {
   expect_null(experiment_config("exp_000_parity_v2")$baseline)
   expect_equal(

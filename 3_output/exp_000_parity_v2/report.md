@@ -1,6 +1,6 @@
 # exp_000_parity_v2
 
-Generated 2026-11-20 11:05:58
+Generated 2026-12-11 10:18:16
 
 **Trial run.** 14 focal species, 100 of 100 draws. Its parity numbers show the pipeline ran; they are not a parity read.
 
@@ -43,7 +43,7 @@ stated. Change it there, not here.
 
 ## v2 references
 
-Scored against `abmiexplorer`, built by `1_code/_setup/06_harmonize_abmiexplorer_results.R`. What it holds, from `v2_results_coverage.csv`:
+Scored against `abmiexplorer`, built by `1_code/_setup/07_harmonize_abmiexplorer_results.R`. What it holds, from `v2_results_coverage.csv`:
 
 | source_label | reachable | rows | species | note |
 | --- | --- | --- | --- | --- |

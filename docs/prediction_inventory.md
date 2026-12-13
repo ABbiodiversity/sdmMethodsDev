@@ -375,7 +375,9 @@ The store layout is `2_pipeline/<id>/<run>/<region>/`. Each store holds
 `coefficients.csv`, `metrics.csv`, `grid_predictions.csv`, optional
 `unit_predictions.csv`, and `meta.json` (`1_code/harness/result.R:41-55`).
 
-- There is no resume, because every rerun refits.
+- There is no resume, because every rerun refits. (Since
+  2026-12-13, `run_experiment(resume = TRUE)` keeps finished
+  species; see the harness README.)
 - There is no `2_pipeline/shared/` and no `manifest.md`.
 
 ### 7.2 Where a prediction stage would plug in

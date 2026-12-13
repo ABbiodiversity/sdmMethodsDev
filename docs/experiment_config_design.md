@@ -2,7 +2,7 @@
 
 Phase 2 of the experiment-configuration work. It builds on the
 existing R API and closes the leaks found in
-`temp/experiment_config_inventory.md`.
+`docs/experiment_config_inventory.md`.
 
 **Status: approved and implemented** (uncommitted, on `development`).
 This document now describes the code as built. Section 15 lists what

@@ -24,7 +24,7 @@
 # 1. Setup ----
 
 ## 1.1 Load packages ----
-library(data.table) # run log writing (version: 1.16.4)
+library(data.table) # run log writing (version: 1.18.0)
 
 # 2. experiment_config() ----
 
@@ -337,6 +337,22 @@ experiment_config <- function(
     }
   }
 
+  # Step 7: The baseline, found now rather than after fitting.
+  # exp_000 is read from the share (run_store.R), so an
+  # unreachable share is reported here.
+  baseline <- if (identical(baseline, id)) NULL else baseline
+  baseline_store <- NULL
+
+  if (!is.null(baseline)) {
+    baseline_store <- tryCatch(
+      baseline_dirs(baseline, project_root),
+      error = function(e) {
+        problem(conditionMessage(e))
+        NULL
+      }
+    )
+  }
+
   if (length(problems) > 0) {
     stop(
       "experiment_config() found ", length(problems),
@@ -373,8 +389,10 @@ experiment_config <- function(
       workers = as.integer(workers),
       unit_predictions = unit_predictions,
       prediction = prediction,
-      # The baseline does not compare with itself
-      baseline = if (identical(baseline, id)) NULL else baseline,
+      # The baseline does not compare with itself; baseline_dirs()
+      # says where its stores and outputs are read
+      baseline = baseline,
+      baseline_store = baseline_store,
       project_root = project_root,
       data_dir = data_dir,
       pipeline_dir = pipeline_dir %||%
@@ -453,6 +471,9 @@ print.experiment_config <- function(x, ...) {
   cat("  workers:  ", x$workers, "\n", sep = "")
   cat("  predict:  ", prediction_label(x$prediction), "\n", sep = "")
   cat("  baseline: ", x$baseline %||% "none (this is the baseline)",
+      if (!is.null(x$baseline_store)) {
+        paste0("\n            ", x$baseline_store$label)
+      },
       "\n", sep = "")
   cat("  writes:   ", x$pipeline_dir, "\n            ", x$out_dir,
       "\n", sep = "")
@@ -495,6 +516,10 @@ prediction_readiness <- function(prediction) {
 #' @param config An experiment_config().
 #' @param fit Logical. FALSE skips fitting and re-summarizes the
 #'   stores already in pipeline_dir.
+#' @param resume Logical. With `fit = TRUE`, keep the species a
+#'   stopped run finished and fit only the rest (see run_specs()).
+#'   Use it only with the same config and store version. FALSE
+#'   fits every species.
 #' @param predict Logical or NULL. Map the stored models onto the
 #'   prediction grid (run_spatial_predictions()). NULL maps only
 #'   after a fit, and only when `config$prediction$enabled`, so
@@ -516,6 +541,7 @@ prediction_readiness <- function(prediction) {
 run_experiment <- function(
   config,
   fit = TRUE,
+  resume = FALSE,
   predict = NULL,
   steps = list(),
   translate = list(),
@@ -558,7 +584,8 @@ run_experiment <- function(
       unit_predictions = config$unit_predictions,
       # Engines without coefficients keep their fitted objects,
       # so they can be mapped (predict_spatial.R)
-      save_models = isTRUE(config$prediction$enabled)
+      save_models = isTRUE(config$prediction$enabled),
+      resume = resume
     )
 
     fwrite(run_log, file.path(config$pipeline_dir, "run_log.csv"),
@@ -690,7 +717,13 @@ record_config <- function(config, run_log = NULL) {
     },
     engines = stage_values("engine"),
     selection = stage_values("selection"),
-    compared_with = config$baseline %||% "none (baseline)",
+    compared_with = if (is.null(config$baseline)) {
+      "none (baseline)"
+    } else if (!is.null(config$baseline_store)) {
+      paste0(config$baseline, ", ", config$baseline_store$label)
+    } else {
+      config$baseline
+    },
     data_dir = published_label(config$data_dir),
     prediction = prediction_label(config$prediction %||%
                                     prediction_config())
@@ -767,9 +800,7 @@ experiment_changes <- function(config) {
 compare_to_baseline <- function(
   config, results, baseline = config$baseline
 ) {
-  baseline_dir <- file.path(
-    config$project_root, "3_output", baseline
-  )
+  baseline_dir <- experiment_baseline_dirs(config, baseline)$out_dir
   baseline_table <- file.path(
     baseline_dir, "tables", "metric_summary.csv"
   )
@@ -837,8 +868,7 @@ script_step <- function(path) {
   force(path)
 
   if (!file.exists(path)) {
-    stop("Step script not found:
-  ", path, call. = FALSE)
+    stop("Step script not found:\n  ", path, call. = FALSE)
   }
 
   function(config, results) {

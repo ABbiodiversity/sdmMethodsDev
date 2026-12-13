@@ -43,6 +43,7 @@ if (!file.exists("1_code/_prediction_grid/utils/grid_settings.R")) {
 
 source("1_code/_prediction_grid/utils/grid_settings.R")
 source("1_code/harness/data_source.R")
+source("1_code/harness/run_record.R") # md_table() for the report
 
 version <- prediction_grid_settings$version
 grid_dir <- grid_build_dir(version)
@@ -499,18 +500,8 @@ qa[, checked := format(Sys.time(), "%Y-%m-%d %H:%M")]
 fwrite(qa, file.path(grid_dir, "qa_summary.csv"))
 
 ## 7.2 The report ----
-md_table <- function(d) {
-  d <- as.data.frame(d)
-  c(
-    paste0("| ", paste(names(d), collapse = " | "), " |"),
-    paste0("|", strrep(" --- |", ncol(d))),
-    apply(d, 1, function(r) {
-      paste0("| ", paste(gsub("|", "\\|", r, fixed = TRUE),
-                         collapse = " | "),
-             " |")
-    })
-  )
-}
+# Tables are rendered by md_table() (harness/run_record.R, sourced
+# in section 1.2)
 
 top_ranges <- ranges[share_outside > 0][
   order(taxon, -share_outside)][, head(.SD, 5), by = taxon]

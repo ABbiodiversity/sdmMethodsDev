@@ -62,13 +62,22 @@ not hold.
   via `harness/data_source.R`).
 - **Outputs:** the stores in `2_pipeline/exp_000_parity_v2/`, the
   summary tables every experiment writes (see the
-  [harness README](../../harness/README.md#outputs)), and:
+  [harness README](../../harness/README.md#outputs)), and the
+  outputs below. A full run sets a store version in `run.R`
+  (section 1.2) and writes both folders straight to
+  `//ABMI-DATA2/science/sdmMethodsDev/exp_000_parity_v2/<version>/`
+  instead, to spare local disk and keep a backup; section 3 seals it
+  (`checksums.csv`, `publish_record.md`) and copies the committed
+  summaries to `3_output/exp_000_parity_v2/`. Experiments compare
+  with the version pinned in `harness/run_store.R`, so move the pin
+  after a new full run.
 
 | Output | Holds |
 | --- | --- |
 | `tables/parity_terms.csv` | Term by term: `coefficient_summary.csv` joined to the v2 reference. Adds `ref_region`, `ref_part`, the v2 summary (`v2_median`, `v2_p10`, `v2_p90`, `v2_n`), `comparison` (`median`, or `iteration 1` where v2 fits once), `reachable`, `in_band`, `absolute_difference` and `standardized_difference` (gap ÷ half this run's band). Gitignored |
 | `tables/parity_summary.csv` | The gate: one row per taxon × region × stage, with in-band rates, gaps, `median_band_ratio`, `median_spearman` (not gated), `min_draws`, `verdict` and `indicative_verdict` |
-| `figures/` | Each term's run and v2 median and band relative to v2; the per-taxon mean; v2 and the run as distributions |
+| `figures/parity_by_species/<taxon>/<species>.png` | One per species: each term's run and v2 median and band relative to v2, with the species' in-band share and mean difference in the subtitle |
+| `figures/parity_summary/` | `parity_mean.png`, the per-taxon mean; `parity_bell.png`, v2 and the run as distributions |
 | `report.md` | Run kind and seed, what each spec reproduces of v2, parity by stage, model fit |
 
 ## What it covers
@@ -96,12 +105,12 @@ drives to about 1e-15 on every shared species and term. Gaps:
 - Bird `TreedFen` is one coefficient in the package and nine age
   classes in v2, so those terms do not join.
 - Mammals: the pinned commit holds the 2024 tables the harness
-  reproduces, on the link scale; `08` back-transforms them. Its draws
+  reproduces, on the link scale; `07` back-transforms them. Its draws
   are one fit repeated, so they are scored on iteration 1. South
   `WetlandMargin`, the placeholder `Bare`, woodland caribou and deer
   are not published.
 
-`08` relabels the package's terms to the harness's names only where
+`07` relabels the package's terms to the harness's names only where
 values were checked identical. Plant habitat terms are relabelled as
 v2 publishes them; bird landcover is translated onto v2's habitat
 template by `modules/birds/standardize.R`; mammal seasons are averaged,

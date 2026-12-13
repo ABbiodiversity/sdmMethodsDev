@@ -28,7 +28,7 @@
 # 1. Setup ----
 
 ## 1.1 Load packages ----
-library(data.table) # checksums writing (version: 1.16.4)
+library(data.table) # checksums writing (version: 1.18.0)
 
 ## 1.2 Resolve paths and settings ----
 project_root <- normalizePath(getwd(), winslash = "/")
