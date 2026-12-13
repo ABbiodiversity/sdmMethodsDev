@@ -516,6 +516,10 @@ prediction_readiness <- function(prediction) {
 #' @param config An experiment_config().
 #' @param fit Logical. FALSE skips fitting and re-summarizes the
 #'   stores already in pipeline_dir.
+#' @param resume Logical. With `fit = TRUE`, keep the species a
+#'   stopped run finished and fit only the rest (see run_specs()).
+#'   Use it only with the same config and store version. FALSE
+#'   fits every species.
 #' @param predict Logical or NULL. Map the stored models onto the
 #'   prediction grid (run_spatial_predictions()). NULL maps only
 #'   after a fit, and only when `config$prediction$enabled`, so
@@ -537,6 +541,7 @@ prediction_readiness <- function(prediction) {
 run_experiment <- function(
   config,
   fit = TRUE,
+  resume = FALSE,
   predict = NULL,
   steps = list(),
   translate = list(),
@@ -579,7 +584,8 @@ run_experiment <- function(
       unit_predictions = config$unit_predictions,
       # Engines without coefficients keep their fitted objects,
       # so they can be mapped (predict_spatial.R)
-      save_models = isTRUE(config$prediction$enabled)
+      save_models = isTRUE(config$prediction$enabled),
+      resume = resume
     )
 
     fwrite(run_log, file.path(config$pipeline_dir, "run_log.csv"),

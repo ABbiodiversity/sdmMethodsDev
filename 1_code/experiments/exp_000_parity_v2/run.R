@@ -51,8 +51,9 @@ source(file.path(exp_dir, "utils", "parity_targets.R"))
 # <date>/, so it does not fill local disk and
 # is backed up; section 3 then seals it. Use it for every full
 # run, which experiments compare with once its version is
-# pinned in sdm_published_runs. Keep the date when resuming a
-# stopped run; a sealed date is refused.
+# pinned in sdm_published_runs. Keep the date, and set
+# `resume = TRUE` in section 2, to continue a stopped run; a
+# sealed date is refused.
 store <- run_store_dirs("exp_000_parity_v2", version = "2026-12-12")
 
 # See experiment_config() and docs/getting_started.md
@@ -125,6 +126,9 @@ config$v2_reference_builder <-
 results <- run_experiment(
   config,
   fit = TRUE,
+  # TRUE keeps the species a stopped run finished (same date and
+  # settings) and fits the rest; FALSE refits every species
+  resume = FALSE,
   # Bird landcover onto v2's habitat template
   translate = list(bird = bird_habitat_translation),
   steps = list(

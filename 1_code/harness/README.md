@@ -75,6 +75,19 @@ its `run.R`, or a function in its `hooks/` (see the
 
 `run_experiment(config, fit = FALSE)` re-summarizes existing stores
 without re-mapping them; add `predict = TRUE` to re-map them too.
+
+`run_experiment(config, resume = TRUE)` continues a fit that
+stopped part way (a restart, a crash). Each species writes a done
+marker, with its log, to `<run>/_shards/_done/` when it finishes.
+A resume keeps those species' shards, logs and saved models and
+fits the rest, including any species stopped mid-fit. A marker
+fitted with other draws, seed, unit predictions or `save_models`
+is refitted. Specs are not checked, so resume only with an
+unchanged config and the same store version. Shards are deleted
+once every taxon is merged, so after the fit finishes, use
+`fit = FALSE` to redo later steps. `resume = FALSE` (the default)
+clears old shards and fits every species.
+
 Nothing outside `2_pipeline/<id>/` and `3_output/<id>/` is written.
 
 ## `experiment_config()` arguments

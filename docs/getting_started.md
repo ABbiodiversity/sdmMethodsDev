@@ -288,7 +288,10 @@ runs exp_000's three steps: `01_compare_to_v2.R`,
 
 To rebuild the tables, figures, and report from existing stores
 without refitting, set `fit = FALSE` in the `run_experiment()` call
-in section 2 of `run.R`.
+in section 2 of `run.R`. To continue a fit that stopped part way,
+keep the store version and set `resume = TRUE`: species already
+finished are kept and the rest are fitted (see the
+[harness README](../1_code/harness/README.md)).
 
 ### Step 3: Find the outputs
 

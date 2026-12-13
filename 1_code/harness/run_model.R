@@ -16,6 +16,9 @@
 #     forward (v2's `Climate` term).
 #   - Per-species seeds make parallel and serial runs identical.
 #   - A failed species or draw is logged and the run continues.
+#   - Each species writes a done marker (its log) when finished.
+#     `resume = TRUE` keeps those species and fits the rest, so a
+#     stopped run continues where it left off (section 7).
 # ---
 
 # 1. Setup ----
@@ -57,6 +60,14 @@
 #'   when it has no coefficients (an engine such as xgboost), so
 #'   the predict step can map it; see predict_spatial.R. Stores
 #'   are unchanged either way.
+#' @param resume Logical. TRUE keeps every species a stopped run
+#'   finished (its shards, saved models and log, recorded by its
+#'   done marker) and fits only the rest. Each marker records the
+#'   draws, seed, unit predictions and save_models it was fitted
+#'   with; one that differs from this run is refitted. Specs are
+#'   not checked: resume only a run whose specs are unchanged.
+#'   FALSE (the default) clears any earlier shards and fits every
+#'   species.
 #' @param verbose Logical. Report progress.
 #' @return A data frame, one row per spec, species, region and
 #'   draw, recording what happened.
@@ -77,6 +88,7 @@ run_specs <- function(
   workers = 1L,
   unit_predictions = c("none", "oob", "all"),
   save_models = FALSE,
+  resume = FALSE,
   verbose = TRUE
 ) {
   unit_predictions <- match.arg(unit_predictions)
@@ -99,32 +111,67 @@ run_specs <- function(
     )
   })
 
-  # Fitted objects from an earlier fit would not match the new
-  # stores, so they go whether or not this fit saves any
-  for (p in prepared) {
-    unlink(file.path(p$run_dir, names(p$regions), "_models"),
-           recursive = TRUE)
-  }
-
   # Step 2: One job per spec and species
   jobs <- unlist(lapply(prepared, function(p) {
     lapply(p$species, function(one) list(key = p$key, species = one))
   }), recursive = FALSE)
 
+  # Step 3: On resume, the species a stopped run finished. Their
+  # logs come from their done markers, in job order below.
+  finished <- if (isTRUE(resume)) {
+    lapply(jobs, function(job) {
+      read_done_marker(prepared[[job$key]], job$species)
+    })
+  } else {
+    vector("list", length(jobs))
+  }
+  todo <- vapply(finished, is.null, logical(1))
+
+  # Fitted objects from an earlier fit would not match the new
+  # stores, so they go whether or not this fit saves any. A fresh
+  # run also clears shards a stopped run left, so no stale done
+  # marker survives into a later resume.
+  if (isTRUE(resume)) {
+    for (job in jobs[todo]) {
+      p <- prepared[[job$key]]
+      unlink(file.path(p$run_dir, names(p$regions), "_models",
+                       safe_name(job$species)),
+             recursive = TRUE)
+    }
+  } else {
+    for (p in prepared) {
+      unlink(p$shard_dir, recursive = TRUE)
+      unlink(file.path(p$run_dir, names(p$regions), "_models"),
+             recursive = TRUE)
+    }
+  }
+
   if (verbose) {
     cat(
-      "Fitting ", length(jobs), " species across ", length(specs),
+      "Fitting ", sum(todo), " species across ", length(specs),
       " spec(s), ", length(iterations), " draw(s) each, on ",
-      workers, " worker(s)\n",
+      workers, " worker(s)",
+      if (any(!todo)) {
+        paste0("; ", sum(!todo), " finished before, kept")
+      },
+      "\n",
       sep = ""
     )
   }
 
-  logs <- run_jobs(jobs, prepared, workers, verbose)
+  logs <- vector("list", length(jobs))
+  logs[!todo] <- lapply(finished[!todo], `[[`, "log")
+  logs[todo] <- run_jobs(jobs[todo], prepared, workers, verbose)
 
-  # Step 3: Join each spec's shards into its region stores
+  # Step 4: Join each spec's shards into its region stores. The
+  # shards go only once every spec is merged, so a run stopped
+  # while merging can still resume.
   for (p in prepared) {
     merge_spec_shards(p)
+  }
+
+  for (p in prepared) {
+    unlink(p$shard_dir, recursive = TRUE)
   }
 
   log <- do.call(rbind, logs)
@@ -642,7 +689,8 @@ fit_species_worker <- function(task) {
 #' Fit One Species in Every Region of a Spec
 #'
 #' Writes a shard store per region. Province-wide draws and
-#' stage fits are made once and shared by the regions.
+#' stage fits are made once and shared by the regions. A done
+#' marker, written last, records the species' log for a resume.
 #'
 #' @param species Character.
 #' @param p A prepare_spec() result.
@@ -780,7 +828,12 @@ fit_species <- function(species, p) {
     logs[[region$name]] <- do.call(rbind, outcomes)
   }
 
-  do.call(rbind, logs)
+  # Step 4: Mark the species done, last, so a species stopped part
+  # way has no marker and is refitted on resume
+  log <- do.call(rbind, logs)
+  write_done_marker(p, species, log)
+
+  log
 }
 
 ## 4.5 fit_province_stages() ----
@@ -1300,8 +1353,10 @@ run_one_draw <- function(
 
 #' Join a Spec's Shards into One Store per Region
 #'
-#' Joins shards in queue order (matching a serial run), writes
-#' meta.json, and removes the shards.
+#' Joins shards in queue order (matching a serial run) and writes
+#' meta.json. The shards are kept: run_specs() removes them once
+#' every spec is merged. Each store is rewritten from its shards,
+#' so merging again gives the same store.
 #'
 #' @param p A prepare_spec() result.
 #' @return NULL, invisibly.
@@ -1322,8 +1377,6 @@ merge_spec_shards <- function(p) {
 
     write_meta(store, run_meta(p, region))
   }
-
-  unlink(p$shard_dir, recursive = TRUE)
 
   invisible(NULL)
 }
@@ -1549,6 +1602,105 @@ slim_closure <- function(fn, depth = 3L) {
 
   environment(fn) <- list2env(copied, parent = frame)
   fn
+}
+
+# 7. Resuming a stopped run ----
+
+## 7.1 done_marker_path() ----
+
+#' Where One Species' Done Marker Is Kept
+#'
+#' Beside its shards, so it goes when they do.
+#'
+#' @param p A prepare_spec() result.
+#' @param species Character.
+#' @return Character. The marker's path.
+#'
+#' @example # Example usage of the function
+#' # done_marker_path(prepared$lichen, "Physcia.adscendens")
+done_marker_path <- function(p, species) {
+  file.path(p$shard_dir, "_done", paste0(safe_name(species), ".rds"))
+}
+
+## 7.2 fit_settings() ----
+
+#' The Settings a Species' Shards Depend On, Beyond Its Spec
+#'
+#' @param p A prepare_spec() result.
+#' @return A list: iterations, base seed, unit predictions and
+#'   whether fitted objects were saved.
+#'
+#' @example # Example usage of the function
+#' # fit_settings(prepared$lichen)
+fit_settings <- function(p) {
+  list(
+    iterations = as.integer(p$iterations),
+    base_seed = p$base_seed,
+    unit_predictions = p$unit_predictions,
+    save_models = isTRUE(p$save_models)
+  )
+}
+
+## 7.3 write_done_marker() ----
+
+#' Record That a Species Was Fitted, With Its Log
+#'
+#' Written to a temporary file and renamed into place, so a run
+#' stopped mid-write leaves no marker rather than a broken one.
+#'
+#' @param p A prepare_spec() result.
+#' @param species Character.
+#' @param log The species' log data frame (NULL when it has none).
+#' @return The marker's path, invisibly.
+#'
+#' @example # Example usage of the function
+#' # write_done_marker(prepared$lichen, "Physcia.adscendens", log)
+write_done_marker <- function(p, species, log) {
+  path <- done_marker_path(p, species)
+  dir.create(dirname(path), recursive = TRUE, showWarnings = FALSE)
+
+  temp <- paste0(path, ".tmp")
+  saveRDS(list(settings = fit_settings(p), log = log), temp)
+
+  if (file.exists(path)) {
+    file.remove(path)
+  }
+
+  if (!file.rename(temp, path)) {
+    stop("Could not write the done marker for ", species, ":\n  ",
+         path, call. = FALSE)
+  }
+
+  invisible(path)
+}
+
+## 7.4 read_done_marker() ----
+
+#' A Finished Species' Marker, if It Can Be Trusted
+#'
+#' @param p A prepare_spec() result.
+#' @param species Character.
+#' @return NULL when the species must be fitted: no marker, an
+#'   unreadable one, or one fitted with other settings. Otherwise
+#'   a list holding `log`.
+#'
+#' @example # Example usage of the function
+#' # read_done_marker(prepared$lichen, "Physcia.adscendens")
+read_done_marker <- function(p, species) {
+  path <- done_marker_path(p, species)
+
+  if (!file.exists(path)) {
+    return(NULL)
+  }
+
+  marker <- tryCatch(readRDS(path), error = function(e) NULL)
+
+  if (!is.list(marker) ||
+        !identical(marker$settings, fit_settings(p))) {
+    return(NULL)
+  }
+
+  list(log = marker$log)
 }
 
 # End of script ----
